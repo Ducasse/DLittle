@@ -1,6 +1,6 @@
 # DLittle
 
-A little nice description language freely inspired from S-list and not be forced to use YAML.
+A little nice description language freely inspired from S-expressions and not be forced to use YAML.
 
 ## Power to lisp-like syntax!
 
