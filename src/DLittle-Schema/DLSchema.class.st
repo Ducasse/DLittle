@@ -1,0 +1,402 @@
+"
+I am a DLittle schema: a root entity name plus entity and type declarations, built from a (schema: ...) node.
+My class side holds the self-description of schemas (metaSource) and the built-in types.
+
+```
+(DLSchema fromString: aSchemaString) validateString: aDocumentString
+```
+answers the issues of the document; DLSchema problemsIn: aSchemaString answers the issues of a schema.
+
+
+The schema of DLittle schemas, written in DLittle itself: this description validates itself.
+
+	A DLittle node is a key, one atomic value and child nodes, for example (title: Helliconia (price: 1)).
+	A schema is a (schema: name) node naming its starting entity with (root: Entity) and holding
+	entity and type declarations.
+
+	Key versus entity:
+		An entity is a named concept (Book). Its (key: title) child says which key introduces it in data,
+		so the data node (title: Helliconia ...) is a Book. Entity names and keys are distinct: several
+		entities may share a key as long as they never have the same parent (rule 11).
+
+	Value:
+		(value: aType) gives the type of the atom after the colon. The type is one of the built-in types
+		string, number, boolean, name, or a declared (type: ...). Without (value: ...) the node has no value.
+
+	Contains:
+		(contains: Entity) declares that Entity may appear as a child. Lists are never packed into a value:
+		each contained entity gets its own contains node. The order of children in data is free; only
+		how often each entity occurs is checked.
+
+	Occurs:
+		An optional child of contains telling how often the contained entity may appear:
+			one       exactly once (the default when occurs is omitted)
+			optional  zero or one
+			many      zero or more
+			some      one or more
+		For example, below an Entity has exactly one Key (default), at most one Value and any number of Contains.
+		The allowed words are themselves declared as the closed type occurrence at the end.
+
+	Open:
+		(open: true) lets an entity accept undeclared keys; they are not checked and may appear only once.
+		Entities are closed by default.
+
+	Types:
+		(type: name (base: builtin) (choice: ...) (alias: x (for: y))) has exactly one built-in base,
+		optional closed choices, and aliases that apply only inside this type (e.g. yes for true).""
+
+```
+(schema: dlittle
+		(root: Schema)
+		(entity: Schema   (key: schema)   (value: name)
+			(contains: Root)
+			(contains: Entity (occurs: some))
+			(contains: Type   (occurs: many)))
+		(entity: Root     (key: root)     (value: name))
+		(entity: Entity   (key: entity)   (value: name)
+			(contains: Key)
+			(contains: Value    (occurs: optional))
+			(contains: Open     (occurs: optional))
+			(contains: Contains (occurs: many)))
+		(entity: Key      (key: key)      (value: name))
+		(entity: Value    (key: value)    (value: name))
+		(entity: Open     (key: open)     (value: boolean))
+		(entity: Contains (key: contains) (value: name)
+			(contains: Occurs (occurs: optional)))
+		(entity: Occurs   (key: occurs)   (value: occurrence))
+		(entity: Type     (key: type)     (value: name)
+			(contains: Base)
+			(contains: Choice (occurs: many))
+			(contains: Alias  (occurs: many)))
+		(entity: Base     (key: base)     (value: name))
+		(entity: Choice   (key: choice)   (value: string))
+		(entity: Alias    (key: alias)    (value: string)
+			(contains: For))
+		(entity: For      (key: for)      (value: string))
+		(type: occurrence (base: string)
+			(choice: one) (choice: optional) (choice: many) (choice: some)))
+```			
+		
+"
+Class {
+	#name : 'DLSchema',
+	#superclass : 'Object',
+	#instVars : [
+		'name',
+		'rootName',
+		'entities',
+		'types'
+	],
+	#category : 'DLittle-Schema',
+	#package : 'DLittle-Schema'
+}
+
+{ #category : 'instance creation' }
+DLSchema class >> buildFrom: aNode [
+	"Build a schema from a parsed (schema: ...) node without checking it."
+
+	^ self new initializeFrom: aNode
+]
+
+{ #category : 'built-in types' }
+DLSchema class >> builtinTypeNames [
+
+	^ #( 'string' 'number' 'boolean' 'name' )
+]
+
+{ #category : 'examples' }
+DLSchema class >> exampleLibrary [
+	"Inspect the issues of the library document: an empty collection since it is valid."
+
+	<example>
+	(self librarySchema validate: self libraryDocument) inspect
+]
+
+{ #category : 'instance creation' }
+DLSchema class >> fromNode: aNode [
+	"Build a schema from a parsed (schema: ...) node. Signal a DLSchemaError if it has problems."
+
+	| issues |
+	issues := self problemsInNode: aNode.
+	issues ifNotEmpty: [
+			DLSchemaError new
+				issues: issues;
+				signal ].
+	^ self buildFrom: aNode
+]
+
+{ #category : 'instance creation' }
+DLSchema class >> fromString: aString [
+
+	^ self fromNode: (DLittleLParser new parse: aString)
+]
+
+{ #category : 'built-in types' }
+DLSchema class >> isValue: aString validForBuiltin: aTypeName [
+
+	aString ifNil: [ ^ false ].
+	aTypeName = 'string' ifTrue: [ ^ true ].
+	aTypeName = 'number' ifTrue: [ ^ aString matchesRegex: '-?[0-9]+(\.[0-9]+)?' ].
+	aTypeName = 'boolean' ifTrue: [ ^ #( 'true' 'false' ) includes: aString ].
+	aTypeName = 'name' ifTrue: [ ^ aString matchesRegex: '[A-Za-z_][A-Za-z0-9_-]*' ].
+	^ false
+]
+
+{ #category : 'examples' }
+DLSchema class >> libraryDocument [
+
+	^ DLittleLParser new parse: self libraryDocumentSource
+]
+
+{ #category : 'examples' }
+DLSchema class >> libraryDocumentSource [
+	"A document conforming to the librarySchemaSource schema."
+
+	^ '(author : Aldiss / Brian
+		(serie : helliconia
+			(title: Le printemps d''helliconia (read: no) (style: SF) (price: 1))
+			(title: Helliconia, l''ete (read: no) (style: SF) (price: 1))
+			(title: L''hiver d''helliconia (read: no) (style: SF) (price: 1)))
+		(books : individual
+			(title: L''instant de l''eclipse (read: no) (style: fantaisie) (price: 1))))'
+]
+
+{ #category : 'examples' }
+DLSchema class >> librarySchema [
+
+	^ self fromString: self librarySchemaSource
+]
+
+{ #category : 'examples' }
+DLSchema class >> librarySchemaSource [
+	"A schema for an author with series of books and standalone books."
+
+	^ '(schema: library
+		(root: Author)
+		(entity: Author     (key: author) (value: string)
+			(contains: Serie      (occurs: many))
+			(contains: Standalone (occurs: optional)))
+		(entity: Serie      (key: serie)  (value: string)
+			(contains: Book (occurs: some)))
+		(entity: Standalone (key: books)  (value: string)
+			(contains: Book (occurs: some)))
+		(entity: Book       (key: title)  (value: string)
+			(open: true)
+			(contains: Read) (contains: Style) (contains: Price))
+		(entity: Read       (key: read)   (value: answer))
+		(entity: Style      (key: style)  (value: genre))
+		(entity: Price      (key: price)  (value: number))
+		(type: answer (base: boolean)
+			(alias: yes (for: true)) (alias: no (for: false)))
+		(type: genre (base: string)
+			(choice: SF) (choice: fantaisie)))'
+]
+
+{ #category : 'meta-schema' }
+DLSchema class >> meta [
+	"Answer the schema of schemas. It is built without being checked, since checking a schema uses it."
+
+	^ self buildFrom: (DLittleLParser new parse: self metaSource)
+]
+
+{ #category : 'meta-schema' }
+DLSchema class >> metaSource [
+	"The schema of DLittle schemas, written in DLittle itself: this description validates itself.
+
+	A DLittle node is a key, one atomic value and child nodes, for example (title: Helliconia (price: 1)).
+	A schema is a (schema: name) node naming its starting entity with (root: Entity) and holding
+	entity and type declarations.
+
+	Key versus entity:
+		An entity is a named concept (Book). Its (key: title) child says which key introduces it in data,
+		so the data node (title: Helliconia ...) is a Book. Entity names and keys are distinct: several
+		entities may share a key as long as they never have the same parent (rule 11).
+
+	Value:
+		(value: aType) gives the type of the atom after the colon. The type is one of the built-in types
+		string, number, boolean, name, or a declared (type: ...). Without (value: ...) the node has no value.
+
+	Contains:
+		(contains: Entity) declares that Entity may appear as a child. Lists are never packed into a value:
+		each contained entity gets its own contains node. The order of children in data is free; only
+		how often each entity occurs is checked.
+
+	Occurs:
+		An optional child of contains telling how often the contained entity may appear:
+			one       exactly once (the default when occurs is omitted)
+			optional  zero or one
+			many      zero or more
+			some      one or more
+		For example, below an Entity has exactly one Key (default), at most one Value and any number of Contains.
+		The allowed words are themselves declared as the closed type occurrence at the end.
+
+	Open:
+		(open: true) lets an entity accept undeclared keys; they are not checked and may appear only once.
+		Entities are closed by default.
+
+	Types:
+		(type: name (base: builtin) (choice: ...) (alias: x (for: y))) has exactly one built-in base,
+		optional closed choices, and aliases that apply only inside this type (e.g. yes for true)."
+
+	^ '(schema: dlittle
+		(root: Schema)
+		(entity: Schema   (key: schema)   (value: name)
+			(contains: Root)
+			(contains: Entity (occurs: some))
+			(contains: Type   (occurs: many)))
+		(entity: Root     (key: root)     (value: name))
+		(entity: Entity   (key: entity)   (value: name)
+			(contains: Key)
+			(contains: Value    (occurs: optional))
+			(contains: Open     (occurs: optional))
+			(contains: Contains (occurs: many)))
+		(entity: Key      (key: key)      (value: name))
+		(entity: Value    (key: value)    (value: name))
+		(entity: Open     (key: open)     (value: boolean))
+		(entity: Contains (key: contains) (value: name)
+			(contains: Occurs (occurs: optional)))
+		(entity: Occurs   (key: occurs)   (value: occurrence))
+		(entity: Type     (key: type)     (value: name)
+			(contains: Base)
+			(contains: Choice (occurs: many))
+			(contains: Alias  (occurs: many)))
+		(entity: Base     (key: base)     (value: name))
+		(entity: Choice   (key: choice)   (value: string))
+		(entity: Alias    (key: alias)    (value: string)
+			(contains: For))
+		(entity: For      (key: for)      (value: string))
+		(type: occurrence (base: string)
+			(choice: one) (choice: optional) (choice: many) (choice: some)))'
+]
+
+{ #category : 'checking' }
+DLSchema class >> problemsIn: aString [
+
+	^ self problemsInNode: (DLittleLParser new parse: aString)
+]
+
+{ #category : 'checking' }
+DLSchema class >> problemsInNode: aNode [
+	"Answer the issues of a schema: first its structure against the meta-schema, then the rules the meta-schema cannot express."
+
+	| issues |
+	issues := self meta validate: aNode.
+	issues ifNotEmpty: [ ^ issues ].
+	^ DLSchemaChecker new check: (self buildFrom: aNode)
+]
+
+{ #category : 'accessing' }
+DLSchema >> containmentOf: anEntity forKey: aKey [
+	"Answer the containment of anEntity whose entity is introduced by aKey, or nil."
+
+	^ anEntity containments
+		  detect: [ :each | (self entityNamed: each entityName) ifNil: [ false ] ifNotNil: [ :entity | entity key = aKey ] ]
+		  ifNone: [ nil ]
+]
+
+{ #category : 'accessing' }
+DLSchema >> entities [
+
+	^ entities
+]
+
+{ #category : 'accessing' }
+DLSchema >> entityNamed: aName [
+
+	^ entities detect: [ :each | each name = aName ] ifNone: [ nil ]
+]
+
+{ #category : 'testing' }
+DLSchema >> hasType: aName [
+
+	^ (self isBuiltinType: aName) or: [ (self typeNamed: aName) notNil ]
+]
+
+{ #category : 'initialization' }
+DLSchema >> initialize [
+
+	super initialize.
+	entities := OrderedCollection new.
+	types := OrderedCollection new
+]
+
+{ #category : 'initialization' }
+DLSchema >> initializeFrom: aNode [
+
+	name := aNode value.
+	aNode restDo: [ :child |
+			child key = 'root' ifTrue: [ rootName := child value ].
+			child key = 'entity' ifTrue: [ entities add: (DLEntityDeclaration fromNode: child) ].
+			child key = 'type' ifTrue: [ types add: (DLTypeDeclaration fromNode: child) ] ]
+]
+
+{ #category : 'testing' }
+DLSchema >> isBuiltinType: aName [
+
+	^ self class builtinTypeNames includes: aName
+]
+
+{ #category : 'validating' }
+DLSchema >> isValid: aNode [
+
+	^ (self validate: aNode) isEmpty
+]
+
+{ #category : 'testing' }
+DLSchema >> isValue: aString validForType: aTypeName [
+
+	(self isBuiltinType: aTypeName) ifTrue: [ ^ self class isValue: aString validForBuiltin: aTypeName ].
+	^ (self typeNamed: aTypeName) ifNil: [ false ] ifNotNil: [ :type | type accepts: aString ]
+]
+
+{ #category : 'accessing' }
+DLSchema >> name [
+
+	^ name
+]
+
+{ #category : 'printing' }
+DLSchema >> printOn: aStream [
+
+	super printOn: aStream.
+	aStream << ' ' << name asString
+]
+
+{ #category : 'accessing' }
+DLSchema >> rootEntity [
+
+	^ self entityNamed: rootName
+]
+
+{ #category : 'accessing' }
+DLSchema >> rootName [
+
+	^ rootName
+]
+
+{ #category : 'accessing' }
+DLSchema >> typeNamed: aName [
+
+	^ types detect: [ :each | each name = aName ] ifNone: [ nil ]
+]
+
+{ #category : 'accessing' }
+DLSchema >> types [
+
+	^ types
+]
+
+{ #category : 'validating' }
+DLSchema >> validate: aNode [
+	"Answer the issues of the parsed document aNode, empty when it is valid."
+
+	^ DLDocumentValidator new
+		  schema: self;
+		  validate: aNode
+]
+
+{ #category : 'validating' }
+DLSchema >> validateString: aString [
+
+	^ self validate: (DLittleLParser new parse: aString)
+]

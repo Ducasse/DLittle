@@ -23,22 +23,24 @@ Internal Representation and Key Implementation Points.
     Implementation Points
 "
 Class {
-	#name : #BaselineOfDLittle,
-	#superclass : #BaselineOf,
-	#category : #BaselineOfDLittle
+	#name : 'BaselineOfDLittle',
+	#superclass : 'BaselineOf',
+	#category : 'BaselineOfDLittle',
+	#package : 'BaselineOfDLittle'
 }
 
-{ #category : #baselines }
+{ #category : 'baselines' }
 BaselineOfDLittle >> baseline: spec [
+
 	<baseline>
-	spec for: #'common' do: [
-		spec 
-			package: 'DLittle'.
-		spec 
-			package: 'DLittle-Tests' 
-			with: [ spec requires: #('DLittle' )].
-			
-		spec 
-			group: 'Core' with: #('DLittle');
-			group: 'Tests' with: #('DLittle-Tests')]
+	spec for: #common do: [
+			spec package: 'DLittle'.
+			spec package: 'DLittle-Tests' with: [ spec requires: #( 'DLittle' ) ].
+			spec package: 'DLittle-Schema' with: [ spec requires: #( 'DLittle' ) ].
+			spec package: 'DLittle-Schema-Tests' with: [ spec requires: #( 'DLittle-Schema' ) ].
+
+			spec
+				group: 'Core' with: #( 'DLittle' );
+				group: 'Schema' with: #( 'DLittle-Schema' );
+				group: 'Tests' with: #( 'DLittle-Tests' 'DLittle-Schema-Tests' ) ]
 ]

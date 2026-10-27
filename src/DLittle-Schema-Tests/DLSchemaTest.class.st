@@ -1,0 +1,276 @@
+Class {
+	#name : 'DLSchemaTest',
+	#superclass : 'DLSchemaTestCase',
+	#category : 'DLittle-Schema-Tests',
+	#package : 'DLittle-Schema-Tests'
+}
+
+{ #category : 'tests' }
+DLSchemaTest >> testAliasMustTargetAChoice [
+
+	self
+		assert: (self rulesOfSchema:
+				 '(schema: s (root: A) (entity: A (key: a)) (type: genre (base: string) (choice: SF) (alias: scifi (for: SciFi))))')
+		equals: #( 10 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testAliasMustTargetAValidBaseValue [
+
+	self
+		assert:
+		(self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (type: answer (base: boolean) (alias: yes (for: maybe))))')
+		equals: #( 10 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testBaseCannotBeADeclaredType [
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a))
+		(type: answer (base: boolean))
+		(type: frenchAnswer (base: answer) (alias: oui (for: true))))')
+		equals: #( 9 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testBaseMustBeKnown [
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (type: colour (base: colourz)))')
+		equals: #( 6 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testBuiltinBoolean [
+
+	self assert: (DLSchema isValue: 'true' validForBuiltin: 'boolean').
+	self assert: (DLSchema isValue: 'false' validForBuiltin: 'boolean').
+	self deny: (DLSchema isValue: 'yes' validForBuiltin: 'boolean')
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testBuiltinName [
+
+	#( 'Book' 'occurrence' 'science-fiction' 'x_1' ) do: [ :each | self assert: (DLSchema isValue: each validForBuiltin: 'name') ].
+	#( '1abc' 'a b' ) do: [ :each | self deny: (DLSchema isValue: each validForBuiltin: 'name') ]
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testBuiltinNumber [
+
+	#( '1' '-3' '1.5' ) do: [ :each | self assert: (DLSchema isValue: each validForBuiltin: 'number') ].
+	#( 'two' '1.' '' ) do: [ :each | self deny: (DLSchema isValue: each validForBuiltin: 'number') ]
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testBuiltinString [
+
+	self assert: (DLSchema isValue: 'Aldiss / Brian' validForBuiltin: 'string').
+	self deny: (DLSchema isValue: nil validForBuiltin: 'string')
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testBuiltinTypeCannotBeRedeclared [
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (type: string (base: string)))')
+		equals: #( 4 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testChoiceMustBeValidForBase [
+
+	self
+		assert:
+		(self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (type: rating (base: number) (choice: 1) (choice: two)))')
+		equals: #( 10 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testContainedEntityMustBeDeclared [
+
+	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (contains: Bok)))') equals: #( 6 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testContainedKeysMustBeUnique [
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A)
+		(entity: A (key: a) (contains: B) (contains: C))
+		(entity: B (key: x))
+		(entity: C (key: x)))')
+		equals: #( 11 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testDeclaredTypeCanBeUsedAsValue [
+
+	self assert:
+		(DLSchema problemsIn: '(schema: s (root: A) (entity: A (key: a) (value: colour)) (type: colour (base: string) (choice: red)))')
+			isEmpty
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testEntityDeclaration [
+
+	| book |
+	book := (DLSchema fromString: self librarySchemaSource) entityNamed: 'Book'.
+	self assert: book key equals: 'title'.
+	self assert: book valueType equals: 'string'.
+	self assert: book isOpen.
+	self assert: (book containments collect: [ :each | each entityName ]) asArray equals: #( 'Read' 'Style' 'Price' )
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testEntityDeclaredTwiceIsReported [
+
+	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (entity: A (key: b)))') equals: #( 6 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testEntityIsClosedByDefault [
+
+	self deny: ((DLSchema fromString: self librarySchemaSource) entityNamed: 'Serie') isOpen
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testFromStringSignalsAnInvalidSchema [
+
+	self should: [ DLSchema fromString: '(schema: s (root: Missing) (entity: A (key: a)))' ] raise: DLSchemaError
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testIssuePrintsItsRule [
+
+	| issue |
+	issue := (DLSchema problemsIn: '(schema: s (root: Missing) (entity: A (key: a)))') first.
+	self assert: (issue printString beginsWith: 'Rule 6: ')
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testKeysMayBeSharedAcrossParents [
+
+	self assert: (DLSchema problemsIn: '(schema: s (root: Root)
+		(entity: Root (key: root) (contains: Author) (contains: Publisher))
+		(entity: AuthorName (key: name) (value: string))
+		(entity: PublisherName (key: name) (value: string))
+		(entity: Author (key: author) (contains: AuthorName))
+		(entity: Publisher (key: publisher) (contains: PublisherName)))') isEmpty
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testLibrarySchemaHasNoProblems [
+
+	self assert: (DLSchema problemsIn: self librarySchemaSource) isEmpty
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testMetaSchemaValidatesItself [
+
+	self assert: (DLSchema problemsIn: DLSchema metaSource) isEmpty
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testOccursBounds [
+
+	| bounds |
+	bounds := [ :occurs |
+		          | containment |
+		          containment := DLContainment fromNode: (DLittleLParser new parse: '(contains: X (occurs: ' , occurs , '))').
+		          {
+			          containment minimum.
+			          containment maximum } ].
+	self assert: (bounds value: 'optional') equals: #( 0 1 ).
+	self assert: (bounds value: 'many') equals: #( 0 nil ).
+	self assert: (bounds value: 'some') equals: #( 1 nil )
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testOccursDefaultsToOne [
+
+	| containment |
+	containment := DLContainment fromNode: (DLittleLParser new parse: '(contains: Price)').
+	self assert: containment occurs equals: 'one'.
+	self assert: containment minimum equals: 1.
+	self assert: containment maximum equals: 1
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testOccursMustBeAnOccurrence [
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (contains: A (occurs: twice))))')
+		equals: #( 4 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testOpenMustBeABoolean [
+
+	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (open: yes)))') equals: #( 4 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testRootEntity [
+
+	self assert: (DLSchema fromString: self librarySchemaSource) rootEntity name equals: 'Author'
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testRootMustBeDeclared [
+
+	self assert: (self rulesOfSchema: '(schema: s (root: Missing) (entity: A (key: a)))') equals: #( 6 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testSchemaMustHaveARoot [
+
+	self assert: (self rulesOfSchema: '(schema: s (entity: A (key: a)))') equals: #( 2 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testTypeAcceptsOnlyOneBase [
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (type: colour (base: string) (base: name)))')
+		equals: #( 2 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testTypeDeclaration [
+
+	| answer |
+	answer := (DLSchema fromString: self librarySchemaSource) typeNamed: 'answer'.
+	self assert: answer base equals: 'boolean'.
+	self assert: (answer canonicalValueOf: 'yes') equals: 'true'.
+	self assert: (answer canonicalValueOf: 'false') equals: 'false'.
+	self assert: (answer accepts: 'no').
+	self deny: (answer accepts: 'maybe')
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testTypeRequiresABase [
+
+	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (type: colour (choice: red)))') equals: #( 2 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testUndeclaredSchemaKeyIsReported [
+
+	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (foo: bar))') equals: #( 13 ) asSet
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testValidAliasIsAccepted [
+
+	self assert:
+		(DLSchema problemsIn: '(schema: s (root: A) (entity: A (key: a)) (type: answer (base: boolean) (alias: yes (for: true))))')
+			isEmpty
+]
+
+{ #category : 'tests' }
+DLSchemaTest >> testValueTypeMustBeDeclared [
+
+	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (value: colour)))') equals: #( 6 ) asSet
+]
