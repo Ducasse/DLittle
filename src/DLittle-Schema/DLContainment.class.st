@@ -38,6 +38,12 @@ DLContainment >> initializeFrom: aNode [
 	aNode restDo: [ :child | child key = 'occurs' ifTrue: [ occurs := child value ] ]
 ]
 
+{ #category : 'testing' }
+DLContainment >> isCollection [
+
+	^ self maximum isNil
+]
+
 { #category : 'accessing' }
 DLContainment >> maximum [
 	"Answer nil when the number of occurrences is unbounded."

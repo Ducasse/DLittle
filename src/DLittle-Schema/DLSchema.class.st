@@ -420,3 +420,16 @@ DLSchema >> validateString: aString [
 
 	^ self validate: (DLittleLParser new parse: aString)
 ]
+
+{ #category : 'accessing' }
+DLSchema >> valueOf: aString as: aTypeName [
+	"Answer the number, boolean or string that aString stands for. aString is a valid value of the type."
+
+	| type base canonical |
+	type := self typeNamed: aTypeName.
+	base := type ifNil: [ aTypeName ] ifNotNil: [ type base ].
+	canonical := type ifNil: [ aString ] ifNotNil: [ type canonicalValueOf: aString ].
+	base = 'number' ifTrue: [ ^ canonical asNumber ].
+	base = 'boolean' ifTrue: [ ^ canonical = 'true' ].
+	^ canonical
+]

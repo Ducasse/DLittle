@@ -306,6 +306,17 @@ DLSchemaTest >> testValidAliasIsAccepted [
 ]
 
 { #category : 'tests' }
+DLSchemaTest >> testValueAs [
+
+	| schema |
+	schema := DLSchema fromString: self librarySchemaSource.
+	self assert: (schema valueOf: '1.5' as: 'number') equals: 1.5.
+	self assert: (schema valueOf: 'yes' as: 'answer') equals: true.
+	self assert: (schema valueOf: 'false' as: 'boolean') equals: false.
+	self assert: (schema valueOf: '12' as: 'string') equals: '12'
+]
+
+{ #category : 'tests' }
 DLSchemaTest >> testValueTypeMustBeDeclared [
 
 	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (value: colour)))') equals: #( 6 ) asSet
