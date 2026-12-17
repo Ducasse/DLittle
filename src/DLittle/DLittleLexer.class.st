@@ -1,16 +1,17 @@
 "
-I'm a simple lexer. I'm used by the DLitlleLParser.
+I split a DLittle document into tokens for `DLittleLParser`, which creates me and asks me for each `nextToken`.
 
-I recognise
-	- names: list of characters letter and number and '
-	- separators: one character separator. 
-	- escape char backlash
+I recognise:
+- separators: `(`, `)` and `:`, answered as characters;
+- texts: everything up to the next separator, answered as strings. The spaces inside a text are kept, and those around it are removed. Texts need no quotes: `Aldiss / Brian` and `C# 4` are texts;
+- the escape character `\`: the character that follows it belongs to the text, even when it is a separator.
 
-Whitespaces and separators can be customised using setters.
-Subclasses may change the definition of names by redefining isCurrentALetter.
+I answer an empty string at the end of the input.
+
+Whitespaces and separators can be customised using setters. There is no syntax for comments.
 "
 Class {
-	#name : 'DImplicitStringLexer',
+	#name : 'DLittleLexer',
 	#superclass : 'Object',
 	#instVars : [
 		'stream',
@@ -25,7 +26,7 @@ Class {
 }
 
 { #category : 'token' }
-DImplicitStringLexer >> allTokens [
+DLittleLexer >> allTokens [
   "Return all the tokens"
   | tokens |
   tokens := OrderedCollection new.
@@ -34,127 +35,117 @@ DImplicitStringLexer >> allTokens [
 ]
 
 { #category : 'accessing' }
-DImplicitStringLexer >> atEndValue [
+DLittleLexer >> atEndValue [
 
 	^ ''
 ]
 
 { #category : 'eating' }
-DImplicitStringLexer >> consume [
+DLittleLexer >> consume [
 	
 	currentChar := stream next 
 ]
 
 { #category : 'accessing' }
-DImplicitStringLexer >> currentChar [
+DLittleLexer >> currentChar [
 
 	^ currentChar 
 ]
 
 { #category : 'initialization' }
-DImplicitStringLexer >> defaultEscapeChars [
+DLittleLexer >> defaultEscapeChars [
 	^ { $\ }
 ]
 
 { #category : 'initialization' }
-DImplicitStringLexer >> defaultSeparators [
+DLittleLexer >> defaultSeparators [
 	^ { $( . $) . $: }
 ]
 
 { #category : 'initialization' }
-DImplicitStringLexer >> defaultWhitespaces [
+DLittleLexer >> defaultWhitespaces [
 	^  { Character space. Character tab . Character lf . Character cr }. 
 
 ]
 
 { #category : 'eating' }
-DImplicitStringLexer >> eatFromExpectedCharacter: expectedCharacter [
+DLittleLexer >> eatFromExpectedCharacter: expectedCharacter [
 	currentChar = expectedCharacter
 		ifTrue: [ self consume ]
       ifFalse: [ Error new messageText: 'Expecting ', expectedCharacter asString, 'and got ', currentChar asString] 
 ]
 
 { #category : 'eating' }
-DImplicitStringLexer >> eatWhitespace [
+DLittleLexer >> eatWhitespace [
 	[ white includes: currentChar ] whileTrue: [ self consume ]
 ]
 
 { #category : 'accessing' }
-DImplicitStringLexer >> escape [
+DLittleLexer >> escape [
 	^ escape
 ]
 
 { #category : 'initialization' }
-DImplicitStringLexer >> initialize [ 
+DLittleLexer >> initialize [ 
 	white := self defaultWhitespaces. 
 	sep := self defaultSeparators.
 	escape := self defaultEscapeChars 
 ]
 
 { #category : 'testing' }
-DImplicitStringLexer >> isAtEnd [
+DLittleLexer >> isAtEnd [
 
 	^ currentChar isNil
 ]
 
 { #category : 'testing' }
-DImplicitStringLexer >> isCurrentALetter [
+DLittleLexer >> isCurrentALetter [
 	"The end of the input is not a letter: a text stops there."
 
 	^ self isNotAtEnd and: [ self isCurrentSeparator not ]
 ]
 
-{ #category : 'testing' }
-DImplicitStringLexer >> isCurrentCommentChar [
-
-	^ currentChar = $#
-]
-
 { #category : 'eating' }
-DImplicitStringLexer >> isCurrentEscapeChar [
+DLittleLexer >> isCurrentEscapeChar [
 
 	^ escape includes: currentChar 
 ]
 
 { #category : 'eating' }
-DImplicitStringLexer >> isCurrentSeparator [
+DLittleLexer >> isCurrentSeparator [
 
 	^ sep includes: currentChar 
 ]
 
 { #category : 'eating' }
-DImplicitStringLexer >> isCurrentSpace [
+DLittleLexer >> isCurrentSpace [
 
 	^ white includes: currentChar 
 ]
 
 { #category : 'testing' }
-DImplicitStringLexer >> isNotAtEnd [
+DLittleLexer >> isNotAtEnd [
 
 	^ currentChar isNotNil
 ]
 
 { #category : 'accessing' }
-DImplicitStringLexer >> name [
+DLittleLexer >> name [
+	"Answer the text up to the next separator. An escaped character belongs to the text, even when it is a separator."
+
 	| token |
 	token := (String new: 100) writeStream.
-	
-	[ self isCurrentALetter or: [ self isCurrentSpace or: [ self isCurrentEscapeChar ]]  ]
-		whileTrue: [ 
-			self isCurrentEscapeChar ifTrue: [ 
-				self isAtEnd ifTrue: [ self error: 'No character to be escaped' ].
-				self consume ].
-			self isCurrentCommentChar 
-				ifTrue: [ self eatComment ].
-			
+	[ self isCurrentALetter or: [ self isCurrentSpace or: [ self isCurrentEscapeChar ] ] ] whileTrue: [
+			self isCurrentEscapeChar ifTrue: [
+					self isAtEnd ifTrue: [ self error: 'No character to be escaped' ].
+					self consume ].
 			token nextPut: currentChar.
 			self consume ].
-		
 	^ token contents
 ]
 
 { #category : 'token' }
-DImplicitStringLexer >> nextToken [
+DLittleLexer >> nextToken [
 	"Return a token or an empty string"
 
 	| gotSep |
@@ -181,7 +172,7 @@ DImplicitStringLexer >> nextToken [
 ]
 
 { #category : 'token' }
-DImplicitStringLexer >> nextTokens: aNumber [
+DLittleLexer >> nextTokens: aNumber [
   "Return some  tokens"
   | tokens |
   tokens := OrderedCollection new.
@@ -190,7 +181,7 @@ DImplicitStringLexer >> nextTokens: aNumber [
 ]
 
 { #category : 'initialization' }
-DImplicitStringLexer >> on: aString [
+DLittleLexer >> on: aString [
 
 	stream := aString readStream.
 	aString ifNotEmpty: [ 
@@ -198,33 +189,33 @@ DImplicitStringLexer >> on: aString [
 ]
 
 { #category : 'accessing' }
-DImplicitStringLexer >> sep [
+DLittleLexer >> sep [
 	^ sep
 ]
 
 { #category : 'accessing' }
-DImplicitStringLexer >> sep: anObject [
+DLittleLexer >> sep: anObject [
 	sep := anObject
 ]
 
 { #category : 'initialization' }
-DImplicitStringLexer >> separatorCharacters: aCol [
+DLittleLexer >> separatorCharacters: aCol [
 	sep := aCol
 	
 ]
 
 { #category : 'accessing' }
-DImplicitStringLexer >> white [
+DLittleLexer >> white [
 	^ white
 ]
 
 { #category : 'accessing' }
-DImplicitStringLexer >> white: anObject [
+DLittleLexer >> white: anObject [
 	white := anObject
 ]
 
 { #category : 'initialization' }
-DImplicitStringLexer >> whitespaceCharacters: aCol [
+DLittleLexer >> whitespaceCharacters: aCol [
 	white := aCol
 	
 ]

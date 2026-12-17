@@ -129,7 +129,7 @@ DLittleLParser >> parse: aString [
 	"Answer the only node of aString. Use parseMultiple: when there are several nodes."
 
 	| node |
-	l := DImplicitStringLexer new.
+	l := DLittleLexer new.
 	l on: aString.
 	node := self scanPair.
 	self checkNothingFollows: node.
@@ -140,7 +140,7 @@ DLittleLParser >> parse: aString [
 DLittleLParser >> parseMultiple: aString [ 
 	| result |
 	result := OrderedCollection new.
-	l := DImplicitStringLexer new.
+	l := DLittleLexer new.
 	l on: aString.
 	[ l isAtEnd ] whileFalse: [ result add: self scanPair ].
 	^ result

@@ -1,10 +1,8 @@
 "
-I am a copy of class DLexerTest. This comment is copied from there, and might not be entirely accurate
-
-This class contains tests
+I test `DLittleLexer`: separators, unquoted texts with spaces, and escaped characters.
 "
 Class {
-	#name : 'DImplicitLexerTest',
+	#name : 'DLittleLexerTest',
 	#superclass : 'TestCase',
 	#instVars : [
 		'l'
@@ -14,19 +12,19 @@ Class {
 }
 
 { #category : 'tests consume' }
-DImplicitLexerTest >> lexer [
+DLittleLexerTest >> lexer [
 
-	^ DImplicitStringLexer new
+	^ DLittleLexer new
 ]
 
 { #category : 'tests consume' }
-DImplicitLexerTest >> setUp [
+DLittleLexerTest >> setUp [
 
 	l := self lexer
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testAllTokens [
+DLittleLexerTest >> testAllTokens [
 
 	l on: '(author : Aldiss Brian 
   (serie : helliconia  
@@ -40,7 +38,7 @@ DImplicitLexerTest >> testAllTokens [
 ]
 
 { #category : 'tests consume' }
-DImplicitLexerTest >> testConsume [
+DLittleLexerTest >> testConsume [
 	
 	l on: 'abc'.
 	self assert: l currentChar equals: $a.
@@ -53,7 +51,7 @@ DImplicitLexerTest >> testConsume [
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testEmpty [
+DLittleLexerTest >> testEmpty [
 
 	l on: ''.
 	self assert: l nextToken equals: ''.
@@ -61,7 +59,7 @@ DImplicitLexerTest >> testEmpty [
 ]
 
 { #category : 'tests consume' }
-DImplicitLexerTest >> testEmptyConsume [
+DLittleLexerTest >> testEmptyConsume [
 
 	l on: ''.
 	self assert: l currentChar isNil.
@@ -70,7 +68,7 @@ DImplicitLexerTest >> testEmptyConsume [
 ]
 
 { #category : 'tests escape' }
-DImplicitLexerTest >> testEscape [
+DLittleLexerTest >> testEscape [
 
 	l on: '(title\(Titre\): '.
 	self assert: l nextToken equals: $(.
@@ -79,7 +77,7 @@ DImplicitLexerTest >> testEscape [
 ]
 
 { #category : 'tests escape' }
-DImplicitLexerTest >> testEscape2 [
+DLittleLexerTest >> testEscape2 [
 
 	l on: '(title : Les \vents du changement (read : no) (style : SF) (price : 2.39))'').'.
 	self assert: l nextToken equals: $(.
@@ -89,7 +87,7 @@ DImplicitLexerTest >> testEscape2 [
 ]
 
 { #category : 'tests escape' }
-DImplicitLexerTest >> testEscapeOnLast [
+DLittleLexerTest >> testEscapeOnLast [
 
 	l on: '(ve \))'.
 	self assert: l nextToken equals: $(.
@@ -98,7 +96,7 @@ DImplicitLexerTest >> testEscapeOnLast [
 ]
 
 { #category : 'tests escape' }
-DImplicitLexerTest >> testEscapeOnWhiteSpace [
+DLittleLexerTest >> testEscapeOnWhiteSpace [
 
 	l on: '(title : Les\ vents du changement \(read \: no\) (style : SF) (price : 2.39))'').'.
 	self assert: l nextToken equals: $(.
@@ -108,7 +106,7 @@ DImplicitLexerTest >> testEscapeOnWhiteSpace [
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testIsCurrentSeparator [
+DLittleLexerTest >> testIsCurrentSeparator [
 	
 	l on: 'a'.
 	self assert: l isCurrentSeparator not. 
@@ -117,14 +115,14 @@ DImplicitLexerTest >> testIsCurrentSeparator [
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testIsCurrentSpace [
+DLittleLexerTest >> testIsCurrentSpace [
 
 	l on: ' '.
 	self assert: l isCurrentSpace
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testNextTokens [
+DLittleLexerTest >> testNextTokens [
 
 	l on: '(author : Aldiss Brian 
   (serie : helliconia  
@@ -138,7 +136,7 @@ DImplicitLexerTest >> testNextTokens [
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testOnlySpace [
+DLittleLexerTest >> testOnlySpace [
 	
 	l on: '   	
 		'.
@@ -147,7 +145,7 @@ DImplicitLexerTest >> testOnlySpace [
 ]
 
 { #category : 'tests consume' }
-DImplicitLexerTest >> testSepConsume [
+DLittleLexerTest >> testSepConsume [
 
 	l on: '('.
 	self assert: l currentChar equals: $(.
@@ -155,7 +153,7 @@ DImplicitLexerTest >> testSepConsume [
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testSimple [ 
+DLittleLexerTest >> testSimple [ 
 
 	l on: '(title: '.
 	self assert: l nextToken equals: $(.
@@ -166,7 +164,7 @@ DImplicitLexerTest >> testSimple [
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testSimple2 [
+DLittleLexerTest >> testSimple2 [
 
 	l on: '(title: Le lrintemls d''helliconia (read: no) (price: 1))'.
 	self assert: l nextToken equals: $(.
@@ -187,7 +185,7 @@ DImplicitLexerTest >> testSimple2 [
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testSpaceAndSep [
+DLittleLexerTest >> testSpaceAndSep [
 
 	l on: '    (    '.
 	self assert: l nextToken equals: $(.
@@ -195,7 +193,7 @@ DImplicitLexerTest >> testSpaceAndSep [
 ]
 
 { #category : 'tests' }
-DImplicitLexerTest >> testSpaceAndSep2 [
+DLittleLexerTest >> testSpaceAndSep2 [
 
 	l on: '    (       )   '.
 	self assert: l nextToken equals: $(.
@@ -204,7 +202,7 @@ DImplicitLexerTest >> testSpaceAndSep2 [
 ]
 
 { #category : 'tests consume' }
-DImplicitLexerTest >> testSpaceConsume [
+DLittleLexerTest >> testSpaceConsume [
 
 	l on: '  '.
 	self assert: l currentChar equals: Character space.

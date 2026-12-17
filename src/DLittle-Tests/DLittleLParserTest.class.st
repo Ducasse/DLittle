@@ -132,6 +132,16 @@ DLittleLParserTest >> testParseFullExample [
 ]
 
 { #category : 'tests' }
+DLittleLParserTest >> testParseHashIsAnOrdinaryCharacter [
+
+	| node |
+	node := DLittleLParser parse: '(title: C# 4 (#tag: #1))'.
+	self assert: node value equals: 'C# 4'.
+	self assert: node rest first key equals: '#tag'.
+	self assert: node rest first value equals: '#1'
+]
+
+{ #category : 'tests' }
 DLittleLParserTest >> testParseIgnoresWhitespaceAfterNode [
 
 	self assert: (DLittleLParser parse: '(a: b) ' , String crlf , String tab) printString equals: '(a : b)'
