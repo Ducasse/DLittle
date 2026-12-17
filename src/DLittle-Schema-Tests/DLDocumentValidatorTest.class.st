@@ -13,9 +13,27 @@ DLDocumentValidatorTest >> bookWith: aString [
 ]
 
 { #category : 'helpers' }
+DLDocumentValidatorTest >> issuesOfSharedAuthorsIn: aString [
+
+	^ (DLSchema fromString: self sharedAuthorsSchemaSource) validateString: aString
+]
+
+{ #category : 'helpers' }
 DLDocumentValidatorTest >> rulesOfDocument: aString [
 
 	^ self rulesOf: (self schema validateString: aString)
+]
+
+{ #category : 'helpers' }
+DLDocumentValidatorTest >> rulesOfFlagDocument: aString [
+
+	| schema |
+	schema := DLSchema fromString: '(schema: books (root: Book)
+		(entity: Book (key: title) (value: string)
+			(contains: Signed (occurs: optional)) (contains: Price))
+		(entity: Signed (key: signed))
+		(entity: Price (key: price) (value: number)))'.
+	^ self rulesOf: (schema validateString: aString)
 ]
 
 { #category : 'helpers' }
@@ -70,6 +88,31 @@ DLDocumentValidatorTest >> testExtraKeyCanBeAnUncheckedSubtree [
 DLDocumentValidatorTest >> testExtraKeyIsAcceptedInOpenEntity [
 
 	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: SF) (price: 1) (note: signed copy)')) isEmpty
+]
+
+{ #category : 'tests - flags' }
+DLDocumentValidatorTest >> testFlagInPlaceOfAValueIsRejected [
+
+	self assert: (self rulesOfFlagDocument: '(title: Dune (price))') equals: #( 4 ) asSet
+]
+
+{ #category : 'tests - flags' }
+DLDocumentValidatorTest >> testFlagIsAccepted [
+
+	self assert: (self rulesOfFlagDocument: '(title: Dune (signed) (price: 8))') isEmpty
+]
+
+{ #category : 'tests - flags' }
+DLDocumentValidatorTest >> testFlagWithAValueIsRejected [
+
+	self assert: (self rulesOfFlagDocument: '(title: Dune (signed: by Herbert) (price: 8))') equals: #( 4 ) asSet
+]
+
+{ #category : 'tests - flags' }
+DLDocumentValidatorTest >> testForgottenColonIsRejectedInClosedEntity [
+	"(price 8) is a flag whose key is price 8."
+
+	self assert: (self rulesOfFlagDocument: '(title: Dune (price: 8) (signed) (price 8))') equals: #( 13 ) asSet
 ]
 
 { #category : 'tests' }
@@ -129,6 +172,39 @@ DLDocumentValidatorTest >> testOptionalAndManyMayBeAbsent [
 	self assert: (self rulesOfDocument: '(author: Aldiss)') isEmpty
 ]
 
+{ #category : 'tests - references' }
+DLDocumentValidatorTest >> testReferenceMayComeBeforeItsDefinition [
+
+	self assert: ((DLSchema fromString: self coAuthorSchemaSource) validateString: self coAuthorDocumentSource) isEmpty
+]
+
+{ #category : 'tests - references' }
+DLDocumentValidatorTest >> testReferenceWithoutValueIsRejected [
+
+	| issues |
+	issues := self issuesOfSharedAuthorsIn: '(library: mine
+		(authors: (author)
+			(serie: s (title: The Talisman (number: 1) (price: 10) (read: true)))))'.
+	self assert: (self rulesOf: issues) equals: #( 4 ) asSet.
+	self assert: issues size equals: 1
+]
+
+{ #category : 'tests - references' }
+DLDocumentValidatorTest >> testReferencesToSharedAuthorsAreValid [
+	"Both authors have a series named books: values may repeat when nothing refers to their entity."
+
+	self assert: (self issuesOfSharedAuthorsIn: self sharedAuthorsDocumentSource) isEmpty
+]
+
+{ #category : 'tests - references' }
+DLDocumentValidatorTest >> testRepeatedDefinitionIsRejected [
+
+	| issues |
+	issues := self issuesOfSharedAuthorsIn: '(library: mine (author: Straub, Peter) (author: Straub, Peter))'.
+	self assert: (self rulesOf: issues) equals: #( 17 ) asSet.
+	self assert: issues size equals: 1
+]
+
 { #category : 'tests' }
 DLDocumentValidatorTest >> testRepeatedExtraKeyIsRejected [
 
@@ -174,6 +250,19 @@ DLDocumentValidatorTest >> testUnexpectedValueIsRejected [
 DLDocumentValidatorTest >> testUnknownChoiceIsRejected [
 
 	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: horror) (price: 1)')) equals: #( 4 ) asSet
+]
+
+{ #category : 'tests - references' }
+DLDocumentValidatorTest >> testUnknownReferenceIsRejected [
+
+	| issues |
+	issues := self issuesOfSharedAuthorsIn: '(library: mine
+		(author: King, Stephen)
+		(authors: (author: King, Stephen) (author: Straub, Petre)
+			(serie: s (title: The Talisman (number: 1) (price: 10) (read: true)))))'.
+	self assert: (self rulesOf: issues) equals: #( 17 ) asSet.
+	self assert: issues size equals: 1.
+	self assert: issues first node value equals: 'Straub, Petre'
 ]
 
 { #category : 'tests' }

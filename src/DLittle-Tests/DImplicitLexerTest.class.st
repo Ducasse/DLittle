@@ -4,27 +4,28 @@ I am a copy of class DLexerTest. This comment is copied from there, and might no
 This class contains tests
 "
 Class {
-	#name : #DImplicitLexerTest,
-	#superclass : #TestCase,
+	#name : 'DImplicitLexerTest',
+	#superclass : 'TestCase',
 	#instVars : [
 		'l'
 	],
-	#category : #'DLittle-Tests'
+	#category : 'DLittle-Tests',
+	#package : 'DLittle-Tests'
 }
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DImplicitLexerTest >> lexer [
 
 	^ DImplicitStringLexer new
 ]
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DImplicitLexerTest >> setUp [
 
 	l := self lexer
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testAllTokens [
 
 	l on: '(author : Aldiss Brian 
@@ -38,7 +39,7 @@ DImplicitLexerTest >> testAllTokens [
 	self assert: l allTokens equals:  #($( 'author' $: 'Aldiss Brian' $( 'serie' $: 'helliconia' $( 'title' $: 'Le printemps d''helliconia' $( 'read' $: 'no' $) $( 'style' $: 'SF' $) $( 'price' $: '1' $) $) $( 'title' $: 'Helliconia l''ete' $( 'read' $: 'no' $) $( 'style' $: 'SF' $) $( 'price' $: '1' $) $) $( 'title' $: 'L''hiver d''helliconia' $( 'read' $: 'no' $) $( 'style' $: 'SF' $) $( 'price' $: '1' $) $) $( 'books' $: $( 'title' $: 'L''instant de l''eclipse' $( 'read' $: 'no' $) $( 'style' $: 'fantaisie' $) $( 'price' $: '1' $) $) )
 ]
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DImplicitLexerTest >> testConsume [
 	
 	l on: 'abc'.
@@ -51,7 +52,7 @@ DImplicitLexerTest >> testConsume [
 	self assert: l isAtEnd
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testEmpty [
 
 	l on: ''.
@@ -59,7 +60,7 @@ DImplicitLexerTest >> testEmpty [
 	
 ]
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DImplicitLexerTest >> testEmptyConsume [
 
 	l on: ''.
@@ -68,7 +69,7 @@ DImplicitLexerTest >> testEmptyConsume [
 	
 ]
 
-{ #category : #'tests escape' }
+{ #category : 'tests escape' }
 DImplicitLexerTest >> testEscape [
 
 	l on: '(title\(Titre\): '.
@@ -77,7 +78,7 @@ DImplicitLexerTest >> testEscape [
 	self assert: l nextToken equals: $:
 ]
 
-{ #category : #'tests escape' }
+{ #category : 'tests escape' }
 DImplicitLexerTest >> testEscape2 [
 
 	l on: '(title : Les \vents du changement (read : no) (style : SF) (price : 2.39))'').'.
@@ -87,7 +88,7 @@ DImplicitLexerTest >> testEscape2 [
 	self assert: l nextToken equals:  'Les vents du changement' 
 ]
 
-{ #category : #'tests escape' }
+{ #category : 'tests escape' }
 DImplicitLexerTest >> testEscapeOnLast [
 
 	l on: '(ve \))'.
@@ -96,7 +97,7 @@ DImplicitLexerTest >> testEscapeOnLast [
 	self assert: l nextToken equals: $).
 ]
 
-{ #category : #'tests escape' }
+{ #category : 'tests escape' }
 DImplicitLexerTest >> testEscapeOnWhiteSpace [
 
 	l on: '(title : Les\ vents du changement \(read \: no\) (style : SF) (price : 2.39))'').'.
@@ -106,7 +107,7 @@ DImplicitLexerTest >> testEscapeOnWhiteSpace [
 	self assert: l nextToken equals:  'Les vents du changement (read : no)' 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testIsCurrentSeparator [
 	
 	l on: 'a'.
@@ -115,14 +116,14 @@ DImplicitLexerTest >> testIsCurrentSeparator [
 	self assert: l isCurrentSeparator. 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testIsCurrentSpace [
 
 	l on: ' '.
 	self assert: l isCurrentSpace
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testNextTokens [
 
 	l on: '(author : Aldiss Brian 
@@ -136,7 +137,7 @@ DImplicitLexerTest >> testNextTokens [
 	self assert: (l nextTokens: 92)  equals:  #($( 'author' $: 'Aldiss Brian' $( 'serie' $: 'helliconia' $( 'title' $: 'Le printemps d''helliconia' $( 'read' $: 'no' $) $( 'style' $: 'SF' $) $( 'price' $: '1' $) $) $( 'title' $: 'Helliconia l''ete' $( 'read' $: 'no' $) $( 'style' $: 'SF' $) $( 'price' $: '1' $) $) $( 'title' $: 'L''hiver d''helliconia' $( 'read' $: 'no' $) $( 'style' $: 'SF' $) $( 'price' $: '1' $) $) $( 'books' $: $( 'title' $: 'L''instant de l''eclipse' $( 'read' $: 'no' $) $( 'style' $: 'fantaisie' $) $( 'price' $: '1' $) $) '')
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testOnlySpace [
 	
 	l on: '   	
@@ -145,7 +146,7 @@ DImplicitLexerTest >> testOnlySpace [
 	
 ]
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DImplicitLexerTest >> testSepConsume [
 
 	l on: '('.
@@ -153,7 +154,7 @@ DImplicitLexerTest >> testSepConsume [
 	
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testSimple [ 
 
 	l on: '(title: '.
@@ -164,7 +165,7 @@ DImplicitLexerTest >> testSimple [
 	
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testSimple2 [
 
 	l on: '(title: Le lrintemls d''helliconia (read: no) (price: 1))'.
@@ -185,7 +186,7 @@ DImplicitLexerTest >> testSimple2 [
 	self assert: l nextToken equals: $).
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testSpaceAndSep [
 
 	l on: '    (    '.
@@ -193,7 +194,7 @@ DImplicitLexerTest >> testSpaceAndSep [
 	
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DImplicitLexerTest >> testSpaceAndSep2 [
 
 	l on: '    (       )   '.
@@ -202,7 +203,7 @@ DImplicitLexerTest >> testSpaceAndSep2 [
 	
 ]
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DImplicitLexerTest >> testSpaceConsume [
 
 	l on: '  '.

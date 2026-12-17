@@ -1,22 +1,23 @@
 Class {
-	#name : #DImplicitLexerTest2,
-	#superclass : #DImplicitLexerTest,
-	#category : #'DLittle-Tests'
+	#name : 'DImplicitLexerTest2',
+	#superclass : 'DImplicitLexerTest',
+	#category : 'DLittle-Tests',
+	#package : 'DLittle-Tests'
 }
 
-{ #category : #testing }
+{ #category : 'testing' }
 DImplicitLexerTest2 class >> shouldInheritSelectors [ 
 
 	^ true
 ]
 
-{ #category : #running }
+{ #category : 'running' }
 DImplicitLexerTest2 >> lexer [
 
 	^ DImplicitStringLexer2 new
 ]
 
-{ #category : #'test comments' }
+{ #category : 'test comments' }
 DImplicitLexerTest2 >> testCommentAtBeginningAndEnd [
 
 	l on: '#this is a starting comment#
@@ -41,7 +42,7 @@ DImplicitLexerTest2 >> testCommentAtBeginningAndEnd [
 	self assert: l nextToken equals: ''.
 ]
 
-{ #category : #'test comments' }
+{ #category : 'test comments' }
 DImplicitLexerTest2 >> testCommentSimple [
 
 	l on: '(title: Le lrintemls d''helliconia
@@ -64,7 +65,7 @@ DImplicitLexerTest2 >> testCommentSimple [
 	self assert: l nextToken equals: $).
 ]
 
-{ #category : #'test comments' }
+{ #category : 'test comments' }
 DImplicitLexerTest2 >> testCommentWithEscapeCharacter [
 	
 	self skip.
@@ -99,21 +100,21 @@ DImplicitLexerTest2 >> testCommentWithEscapeCharacter [
 	self assert: l nextToken equals: $).
 ]
 
-{ #category : #'test comments' }
+{ #category : 'test comments' }
 DImplicitLexerTest2 >> testIsCurrentCommentChar [
 
 	l on: '#'.
 	self assert: l isCurrentCommentChar
 ]
 
-{ #category : #'test comments' }
+{ #category : 'test comments' }
 DImplicitLexerTest2 >> testIsCurrentEscapeChar [
 
 	l on: '\'.
 	self assert: l isCurrentEscapeChar
 ]
 
-{ #category : #'test comments' }
+{ #category : 'test comments' }
 DImplicitLexerTest2 >> testSuccessiveComments [
 
 	l on: '(title: #this is a first comment##this is a second comment#Le lrintemls d''helliconia

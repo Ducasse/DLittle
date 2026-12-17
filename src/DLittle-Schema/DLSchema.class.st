@@ -21,7 +21,11 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 
 	Value:
 		(value: aType) gives the type of the atom after the colon. The type is one of the built-in types
-		string, number, boolean, name, or a declared (type: ...). Without (value: ...) the node has no value.
+		string, number, boolean, name, or a declared (type: ...). Without (value: ...) or (refers: ...) the node has no value. When it has no children either, it is a flag, for example (signed).
+
+	Refers:
+		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
+		document, so the values of the nodes of Entity are unique (rule 17).
 
 	Contains:
 		(contains: Entity) declares that Entity may appear as a child. Lists are never packed into a value:
@@ -56,10 +60,12 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		(entity: Entity   (key: entity)   (value: name)
 			(contains: Key)
 			(contains: Value    (occurs: optional))
+			(contains: Refers   (occurs: optional))
 			(contains: Open     (occurs: optional))
 			(contains: Contains (occurs: many)))
 		(entity: Key      (key: key)      (value: name))
 		(entity: Value    (key: value)    (value: name))
+		(entity: Refers   (key: refers)   (value: name))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (value: name)
 			(contains: Occurs (occurs: optional)))
@@ -214,7 +220,12 @@ DLSchema class >> metaSource [
 
 	Value:
 		(value: aType) gives the type of the atom after the colon. The type is one of the built-in types
-		string, number, boolean, name, or a declared (type: ...). Without (value: ...) the node has no value.
+		string, number, boolean, name, or a declared (type: ...). Without (value: ...) or (refers: ...) the node
+		has no value. When it has no children either, it is a flag, for example (signed).
+
+	Refers:
+		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
+		document, so the values of the nodes of Entity are unique (rule 17).
 
 	Contains:
 		(contains: Entity) declares that Entity may appear as a child. Lists are never packed into a value:
@@ -248,10 +259,12 @@ DLSchema class >> metaSource [
 		(entity: Entity   (key: entity)   (value: name)
 			(contains: Key)
 			(contains: Value    (occurs: optional))
+			(contains: Refers   (occurs: optional))
 			(contains: Open     (occurs: optional))
 			(contains: Contains (occurs: many)))
 		(entity: Key      (key: key)      (value: name))
 		(entity: Value    (key: value)    (value: name))
+		(entity: Refers   (key: refers)   (value: name))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (value: name)
 			(contains: Occurs (occurs: optional)))
@@ -334,6 +347,13 @@ DLSchema >> initializeFrom: aNode [
 DLSchema >> isBuiltinType: aName [
 
 	^ self class builtinTypeNames includes: aName
+]
+
+{ #category : 'testing' }
+DLSchema >> isReferred: anEntity [
+	"Answer whether some entity refers to anEntity."
+
+	^ entities anySatisfy: [ :each | each referredEntityName = anEntity name ]
 ]
 
 { #category : 'validating' }

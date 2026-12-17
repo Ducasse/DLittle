@@ -1,10 +1,20 @@
 Class {
-	#name : #DLPrinterTest,
-	#superclass : #TestCase,
-	#category : #'DLittle-Tests'
+	#name : 'DLPrinterTest',
+	#superclass : 'TestCase',
+	#category : 'DLittle-Tests',
+	#package : 'DLittle-Tests'
 }
 
-{ #category : #tests }
+{ #category : 'tests' }
+DLPrinterTest >> testPrinterFlag [
+
+	| list |
+	list := DLList key: 'title' value: 'Dune'.
+	list addPairToRest: (DLList key: 'signed' value: nil).
+	self assert: (DLPrinter new print: list) equals: '(title : Dune' , String cr , String tab , '(signed))'
+]
+
+{ #category : 'tests' }
 DLPrinterTest >> testPrinterMorePair [
 	| l |
 	l := DLList key: 'author' value: 'Bob'.
@@ -19,14 +29,14 @@ DLPrinterTest >> testPrinterMorePair [
 	(serie : Foobar))'		
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLPrinterTest >> testPrinterSimplePair [
 	| p |
 	p := DLPair key: 'olala' value: 'itscool'.
 	self assert: (DLPrinter new print: p) equals: '(olala : itscool)'
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLPrinterTest >> testPrinterTwoRealSubList [
 	| l |
 	l := DLList key: 'author' value: 'Bob'.
@@ -42,7 +52,7 @@ DLPrinterTest >> testPrinterTwoRealSubList [
 		(title : Foobar attacks)))'		
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLPrinterTest >> testPrinterTwoSubList [
 	| l |
 	l := DLList key: 'author' value: 'Bob'.

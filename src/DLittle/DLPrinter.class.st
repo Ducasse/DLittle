@@ -1,33 +1,35 @@
 Class {
-	#name : #DLPrinter,
-	#superclass : #DLVisitor,
+	#name : 'DLPrinter',
+	#superclass : 'DLVisitor',
 	#instVars : [
 		'stream',
 		'tabs'
 	],
-	#category : #'DLittle-DataStructure'
+	#category : 'DLittle-DataStructure',
+	#package : 'DLittle',
+	#tag : 'DataStructure'
 }
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLPrinter >> decreaseTab [
 
 	tabs := tabs - 1
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLPrinter >> increaseTab [
 
 	tabs := tabs + 1
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DLPrinter >> initialize [ 
 	super initialize.
 	tabs := 0.
 	stream := WriteStream on: ''
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLPrinter >> pairBody: aPair [
 
 	stream 
@@ -36,35 +38,37 @@ DLPrinter >> pairBody: aPair [
 		<< aPair value asString
 ]
 
-{ #category : #public }
+{ #category : 'public' }
 DLPrinter >> print: aDLPair [ 
 
 	aDLPair accept: self.
 	^ stream contents
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLPrinter >> tabulate [
 	tabs timesRepeat: [ stream nextPut: Character tab ].
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLPrinter >> visitHead: aPair [
 
 	self pairBody: aPair
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLPrinter >> visitList: aList [
 
 	self increaseTab.
 	stream nextPut: $(.
-	super visitList: aList.
+	aList isFlag
+		ifTrue: [ stream << aList key asString ]
+		ifFalse: [ super visitList: aList ].
 	stream nextPut: $).
-	self decreaseTab.
+	self decreaseTab
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLPrinter >> visitPair: aPair [
 
 	stream << '('.
@@ -72,7 +76,7 @@ DLPrinter >> visitPair: aPair [
 	stream << ')'
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLPrinter >> visitRest: aCollectionOfPairs [
 	stream cr.
 	self tabulate.

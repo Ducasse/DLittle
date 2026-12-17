@@ -41,7 +41,7 @@ In DLittle we get list by construction.
 ```
 DLittle Grammar:
 start -> Pair
-Pair ->  '(' Key ':' Value Following ')'	
+Pair ->  '(' Key ':' Value Following ')' | '(' Key ':' Pair Following ')' | '(' Key ')'	
 Following ->   ('(' Pair ')') *
 Key -> char*
 Value -> char*
@@ -92,21 +92,30 @@ DTD
 ```
 "
 Class {
-	#name : #DLittleLParser,
-	#superclass : #Object,
+	#name : 'DLittleLParser',
+	#superclass : 'Object',
 	#instVars : [
 		'l'
 	],
-	#category : #'DLittle-Parser'
+	#category : 'DLittle-Parser',
+	#package : 'DLittle',
+	#tag : 'Parser'
 }
 
-{ #category : #parsing }
+{ #category : 'parsing' }
 DLittleLParser class >> parse: aString [ 
 	
 	^ self new parse: aString
 ]
 
-{ #category : #parsing }
+{ #category : 'parsing' }
+DLittleLParser >> isText: aToken [
+	"Separators are characters, and the end of the input is an empty string."
+
+	^ aToken isString and: [ aToken isNotEmpty ]
+]
+
+{ #category : 'parsing' }
 DLittleLParser >> parse: aString [ 
 
 	l := DImplicitStringLexer new.
@@ -114,7 +123,7 @@ DLittleLParser >> parse: aString [
 	^ self scanPair
 ]
 
-{ #category : #parsing }
+{ #category : 'parsing' }
 DLittleLParser >> parseMultiple: aString [ 
 	| result |
 	result := OrderedCollection new.
@@ -125,7 +134,7 @@ DLittleLParser >> parseMultiple: aString [
 		
 ]
 
-{ #category : #parsing }
+{ #category : 'parsing' }
 DLittleLParser >> scanPair [
 	| pair |
 	l nextToken = $(
@@ -135,24 +144,33 @@ DLittleLParser >> scanPair [
 			^ pair ]
 ]
 
-{ #category : #parsing }
+{ #category : 'parsing' }
 DLittleLParser >> scanPairBody [
-	| key value skipValue sep pair isOpening |
-	key := l nextToken.
-	sep := l nextToken.
-	sep = $:
-		ifFalse: [ self error: 'Missing :' ]
-		ifTrue: [ 
-				"skipValue is used to permit to write (key: (subKey1: subValue1)..) without value"
-				isOpening := l nextToken.
-				skipValue := isOpening = $(.
-				skipValue ifFalse: [ value := isOpening ].
-				pair := DLList new key: key value: value.
-			
-				[ skipValue or: [ isOpening := l nextToken.
-					isOpening = $( ]] whileTrue: 
-						[ pair addPairToRest: self scanPairBody.
-						skipValue := false ].	
-				isOpening = $) ifFalse: [ self error: 'Missing )' ] ].
-				^ pair  
+	"Answer the node whose opening parenthesis has just been read. A key alone, as in (signed), is a flag: a node without value and children."
+
+	| node token |
+	token := l nextToken.
+	(self isText: token) ifFalse: [ self error: 'Missing key' ].
+	node := DLList new key: token value: nil.
+	token := l nextToken.
+	token = $) ifTrue: [ ^ node ].
+	token = $: ifFalse: [ self error: 'Missing :' ].
+	self scanValueAndChildrenOf: node.
+	^ node
+]
+
+{ #category : 'parsing' }
+DLittleLParser >> scanValueAndChildrenOf: aNode [
+	"A colon announces a value or children, so (price:) is an error."
+
+	| token |
+	token := l nextToken.
+	token = $( ifFalse: [
+			(self isText: token) ifFalse: [ self error: 'Missing value for ' , aNode key ].
+			aNode value: token.
+			token := l nextToken ].
+	[ token = $( ] whileTrue: [
+			aNode addPairToRest: self scanPairBody.
+			token := l nextToken ].
+	token = $) ifFalse: [ self error: 'Missing )' ]
 ]

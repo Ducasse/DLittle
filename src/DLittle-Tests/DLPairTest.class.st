@@ -1,10 +1,11 @@
 Class {
-	#name : #DLPairTest,
-	#superclass : #TestCase,
-	#category : #'DLittle-Tests'
+	#name : 'DLPairTest',
+	#superclass : 'TestCase',
+	#category : 'DLittle-Tests',
+	#package : 'DLittle-Tests'
 }
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLPairTest >> testCreation [ 
 
 	| p |
@@ -15,7 +16,7 @@ DLPairTest >> testCreation [
 	self assert: p value equals: 2.
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLPairTest >> testCreation2 [ 
 
 	| p |
@@ -24,7 +25,7 @@ DLPairTest >> testCreation2 [
 	self assert: p value equals: 2.
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLPairTest >> testNull [
 
 	| p |
@@ -33,7 +34,7 @@ DLPairTest >> testNull [
 	self assert: p value isNil
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLPairTest >> testPrintOn [
 
 	| p |

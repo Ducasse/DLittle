@@ -2,12 +2,13 @@
 To keep the code of ilyas.
 "
 Class {
-	#name : #DImplicitStringLexer2,
-	#superclass : #DImplicitStringLexer,
-	#category : #'DLittle-Tests'
+	#name : 'DImplicitStringLexer2',
+	#superclass : 'DImplicitStringLexer',
+	#category : 'DLittle-Tests',
+	#package : 'DLittle-Tests'
 }
 
-{ #category : #'Under cooking' }
+{ #category : 'Under cooking' }
 DImplicitStringLexer2 >> eatComment [
 	self flag: #todo.
 	"requires more tests."
@@ -22,7 +23,7 @@ DImplicitStringLexer2 >> eatComment [
 		ifTrue: [ self eatComment ].
 ]
 
-{ #category : #'Under cooking' }
+{ #category : 'Under cooking' }
 DImplicitStringLexer2 >> eatWhitespacesAndComments [
 	self flag: #todo.
 	"requires more tests."
@@ -36,7 +37,7 @@ DImplicitStringLexer2 >> eatWhitespacesAndComments [
 		
 ]
 
-{ #category : #'Under cooking' }
+{ #category : 'Under cooking' }
 DImplicitStringLexer2 >> isCurrentALetter [
 	self flag: #todo.
 	"requires more tests."
@@ -44,7 +45,7 @@ DImplicitStringLexer2 >> isCurrentALetter [
 	^ self isCurrentSeparator not and: [ self isNotAtEnd ]
 ]
 
-{ #category : #'Under cooking' }
+{ #category : 'Under cooking' }
 DImplicitStringLexer2 >> name [
 	| token |
 	token := (String new: 100) writeStream.
@@ -63,7 +64,7 @@ DImplicitStringLexer2 >> name [
 	^ token contents
 ]
 
-{ #category : #'Under cooking' }
+{ #category : 'Under cooking' }
 DImplicitStringLexer2 >> nextToken [
 	"Return a token or an empty string"
 

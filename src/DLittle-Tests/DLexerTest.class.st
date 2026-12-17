@@ -1,20 +1,21 @@
 Class {
-	#name : #DLexerTest,
-	#superclass : #TestCase,
+	#name : 'DLexerTest',
+	#superclass : 'TestCase',
 	#instVars : [
 		'l'
 	],
-	#category : #'DLittle-Tests'
+	#category : 'DLittle-Tests',
+	#package : 'DLittle-Tests'
 }
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLexerTest >> setUp [
 	
 	l := DLexer new.
 
 ]
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DLexerTest >> testConsume [
 
 	l on: 'abc'.
@@ -27,7 +28,7 @@ DLexerTest >> testConsume [
 	self assert: l isAtEnd
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLexerTest >> testEmpty [
 
 	l on: ''.
@@ -35,7 +36,7 @@ DLexerTest >> testEmpty [
 	
 ]
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DLexerTest >> testEmptyConsume [
 
 	l on: ''.
@@ -44,7 +45,7 @@ DLexerTest >> testEmptyConsume [
 	
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLexerTest >> testOnlySpace [
 
 	l on: '   	
@@ -53,7 +54,7 @@ DLexerTest >> testOnlySpace [
 	
 ]
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DLexerTest >> testSepConsume [
 
 	l on: '('.
@@ -61,7 +62,7 @@ DLexerTest >> testSepConsume [
 	
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLexerTest >> testSimple [ 
 
 	l on: '(title: '.
@@ -72,7 +73,7 @@ DLexerTest >> testSimple [
 	
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLexerTest >> testSimple2 [
 
 	l on: '(title: Le lrintemls d''helliconia (read: no) (price: 1))'.
@@ -95,7 +96,7 @@ DLexerTest >> testSimple2 [
 	self assert: l nextToken equals: $).
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLexerTest >> testSpaceAndSep [
 
 	l on: '    (    '.
@@ -103,7 +104,7 @@ DLexerTest >> testSpaceAndSep [
 	
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLexerTest >> testSpaceAndSep2 [
 
 	l on: '    (       )   '.
@@ -112,7 +113,7 @@ DLexerTest >> testSpaceAndSep2 [
 	
 ]
 
-{ #category : #'tests consume' }
+{ #category : 'tests consume' }
 DLexerTest >> testSpaceConsume [
 
 	l on: '  '.

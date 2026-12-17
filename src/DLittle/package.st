@@ -1,1 +1,1 @@
-Package { #name : #DLittle }
+Package { #name : 'DLittle' }

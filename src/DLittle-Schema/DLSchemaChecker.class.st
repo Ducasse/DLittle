@@ -1,5 +1,5 @@
 "
-I check the rules of a schema that its self-description cannot express: references resolve (6), bases are built-in (9), choices and aliases are consistent (10), contained keys are unique (11).
+I check the rules of a schema that its self-description cannot express: references resolve (6), bases are built-in (9), choices and aliases are consistent (10), contained keys are unique (11), an entity has either a value type or a reference, to an entity with a value (17).
 "
 Class {
 	#name : 'DLSchemaChecker',
@@ -51,8 +51,9 @@ DLSchemaChecker >> checkEntities [
 DLSchemaChecker >> checkEntity: anEntity [
 
 	| keys |
-	(anEntity hasValue and: [ (schema hasType: anEntity valueType) not ]) ifTrue: [
+	(anEntity hasValueType and: [ (schema hasType: anEntity valueType) not ]) ifTrue: [
 		self addIssue: 'entity ' , anEntity name , ' has the unknown value type ' , anEntity valueType rule: 6 ].
+	anEntity isReference ifTrue: [ self checkReferenceOf: anEntity ].
 	keys := Set new.
 	anEntity containments do: [ :each |
 			(schema entityNamed: each entityName)
@@ -61,6 +62,18 @@ DLSchemaChecker >> checkEntity: anEntity [
 						(keys includes: contained key)
 							ifTrue: [ self addIssue: 'entity ' , anEntity name , ' contains two entities with the key ' , contained key rule: 11 ]
 							ifFalse: [ keys add: contained key ] ] ]
+]
+
+{ #category : 'checking' }
+DLSchemaChecker >> checkReferenceOf: anEntity [
+
+	anEntity hasValueType ifTrue: [
+		self addIssue: 'entity ' , anEntity name , ' has both a value type and a reference' rule: 17 ].
+	(schema entityNamed: anEntity referredEntityName)
+		ifNil: [ self addIssue: 'entity ' , anEntity name , ' refers to the unknown entity ' , anEntity referredEntityName rule: 6 ]
+		ifNotNil: [ :referred |
+			referred hasValue ifFalse: [
+				self addIssue: 'entity ' , anEntity name , ' refers to ' , referred name , ' which has no value' rule: 17 ] ]
 ]
 
 { #category : 'checking' }

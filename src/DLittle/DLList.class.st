@@ -3,36 +3,39 @@ I represent a structure with a key and value and a list of pairs.
 
 ( k : v )
 ( k : v ( k1 : v2) ... )
+( k ) is a flag: it has neither a value nor pairs.
 "
 Class {
-	#name : #DLList,
-	#superclass : #Object,
+	#name : 'DLList',
+	#superclass : 'Object',
 	#instVars : [
 		'pairSequence',
 		'head'
 	],
-	#category : #'DLittle-DataStructure'
+	#category : 'DLittle-DataStructure',
+	#package : 'DLittle',
+	#tag : 'DataStructure'
 }
 
-{ #category : #'instance creation' }
+{ #category : 'instance creation' }
 DLList class >> key: aKeyObject value: aValueObject [ 
 
 	^ self new key: aKeyObject value: aValueObject 
 ]
 
-{ #category : #visit }
+{ #category : 'visit' }
 DLList >> accept: aVisitor [
 
 	aVisitor visitList: self 
 ]
 
-{ #category : #adding }
+{ #category : 'adding' }
 DLList >> addPairToRest: aPair [
 
 	pairSequence add: aPair
 ]
 
-{ #category : #iterating }
+{ #category : 'iterating' }
 DLList >> do: aBlock [ 
 	"Perform a block on each elements."
 	
@@ -40,35 +43,42 @@ DLList >> do: aBlock [
 	pairSequence do: aBlock
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLList >> head [ 
 	^ head
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DLList >> initialize [
 	super initialize.
 	head := DLPair new.
 	pairSequence := OrderedCollection new
 ]
 
-{ #category : #accessing }
+{ #category : 'testing' }
+DLList >> isFlag [
+	"Answer whether the key says everything, as in (signed)."
+
+	^ self value isNil and: [ self restIsEmpty ]
+]
+
+{ #category : 'accessing' }
 DLList >> key [
 	^ head key
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLList >> key: anObject [
 	head key: anObject
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DLList >> key: aKeyObject value: aValueObject [ 
 	
 	head key: aKeyObject ; value: aValueObject
 ]
 
-{ #category : #iterating }
+{ #category : 'iterating' }
 DLList >> keysAndValuesDo: aBlock [ 
 	"Perform a block with a key and value on each elements."
 	
@@ -76,7 +86,7 @@ DLList >> keysAndValuesDo: aBlock [
 	pairSequence do: [ :p| aBlock value: p key value: p value ] 
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLList >> last [
 
 	^ self restIsNotEmpty
@@ -84,19 +94,19 @@ DLList >> last [
 		ifFalse: [ DLPair null ]
 ]
 
-{ #category : #adding }
+{ #category : 'adding' }
 DLList >> pairAtKey: aKey [
 	"Return the pair with the key aKey, if none raise a key not found error"
 	^ pairSequence detect: [ :p | p key = aKey ] ifNone: [ KeyNotFound signal ]
 ]
 
-{ #category : #adding }
+{ #category : 'adding' }
 DLList >> pairAtKey: aKey ifAbsent: aBlock [
 
 	^ pairSequence detect: [ :p | p key = aKey ] ifNone: aBlock
 ]
 
-{ #category : #printing }
+{ #category : 'printing' }
 DLList >> prettyPrintString [ 
 
 	^ String streamContents: [ :str |
@@ -104,74 +114,77 @@ DLList >> prettyPrintString [
 		]
 ]
 
-{ #category : #printing }
+{ #category : 'printing' }
+DLList >> printHeadOn: aStream [
+
+	self isFlag
+		ifTrue: [ aStream << self key asString ]
+		ifFalse: [ head printBodyOn: aStream ]
+]
+
+{ #category : 'printing' }
 DLList >> printOn: aStream [
 
 	aStream << '('.
-	head printBodyOn: aStream.
-	
-	self restIsEmpty
-		ifFalse: [ aStream space.
-	pairSequence 
-		do: [ :each | aStream print: each ] 
-		separatedBy: [ aStream space ] ].
-	aStream << ')'.
+	self printHeadOn: aStream.
+	self restIsEmpty ifFalse: [
+			aStream space.
+			pairSequence do: [ :each | aStream print: each ] separatedBy: [ aStream space ] ].
+	aStream << ')'
 ]
 
-{ #category : #printing }
+{ #category : 'printing' }
 DLList >> printPrettyOn: aStream [
-  aStream << '('.
-  head printBodyOn: aStream.
-  self restIsNotEmpty ifTrue: [ 
+
+	aStream << '('.
+	self printHeadOn: aStream.
+	self restIsNotEmpty ifTrue: [
 			aStream lf.
-			pairSequence 
-				do: [:each |  each printPrettyOn: aStream ] 
-				separatedBy: [ aStream space ] ].
-  aStream << ')'
-  
+			pairSequence do: [ :each | each printPrettyOn: aStream ] separatedBy: [ aStream space ] ].
+	aStream << ')'
 ]
 
-{ #category : #adding }
+{ #category : 'adding' }
 DLList >> removeFromRest: aPair [
 
 	pairSequence remove: aPair ifAbsent: nil
 ]
 
-{ #category : #adding }
+{ #category : 'adding' }
 DLList >> removeFromRest: aPair ifAbsent: aBlock [
 
 	pairSequence remove: aPair ifAbsent: aBlock
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLList >> rest [
 
 	^ pairSequence 
 ]
 
-{ #category : #iterating }
+{ #category : 'iterating' }
 DLList >> restDo: aBlock [ 
 	"Perform a block on the rest of the receiver."
 	
 	pairSequence do: aBlock
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 DLList >> restIsEmpty [
 	^ pairSequence isEmpty
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 DLList >> restIsNotEmpty [
 	^ pairSequence isNotEmpty
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLList >> value [
 	^ head value
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLList >> value: anObject [
 	head value: anObject
 ]

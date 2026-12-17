@@ -10,8 +10,8 @@ Whitespaces and separators can be customised using setters.
 Subclasses may change the definition of names by redefining isCurrentALetter.
 "
 Class {
-	#name : #DImplicitStringLexer,
-	#superclass : #Object,
+	#name : 'DImplicitStringLexer',
+	#superclass : 'Object',
 	#instVars : [
 		'stream',
 		'white',
@@ -19,10 +19,12 @@ Class {
 		'escape',
 		'currentChar'
 	],
-	#category : #'DLittle-Tests'
+	#category : 'DLittle-Parser',
+	#package : 'DLittle',
+	#tag : 'Parser'
 }
 
-{ #category : #token }
+{ #category : 'token' }
 DImplicitStringLexer >> allTokens [
   "Return all the tokens"
   | tokens |
@@ -31,71 +33,71 @@ DImplicitStringLexer >> allTokens [
   ^ tokens asArray
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DImplicitStringLexer >> atEndValue [
 
 	^ ''
 ]
 
-{ #category : #eating }
+{ #category : 'eating' }
 DImplicitStringLexer >> consume [
 	
 	currentChar := stream next 
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DImplicitStringLexer >> currentChar [
 
 	^ currentChar 
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DImplicitStringLexer >> defaultEscapeChars [
 	^ { $\ }
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DImplicitStringLexer >> defaultSeparators [
 	^ { $( . $) . $: }
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DImplicitStringLexer >> defaultWhitespaces [
 	^  { Character space. Character tab . Character lf . Character cr }. 
 
 ]
 
-{ #category : #eating }
+{ #category : 'eating' }
 DImplicitStringLexer >> eatFromExpectedCharacter: expectedCharacter [
 	currentChar = expectedCharacter
 		ifTrue: [ self consume ]
       ifFalse: [ Error new messageText: 'Expecting ', expectedCharacter asString, 'and got ', currentChar asString] 
 ]
 
-{ #category : #eating }
+{ #category : 'eating' }
 DImplicitStringLexer >> eatWhitespace [
 	[ white includes: currentChar ] whileTrue: [ self consume ]
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DImplicitStringLexer >> escape [
 	^ escape
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DImplicitStringLexer >> initialize [ 
 	white := self defaultWhitespaces. 
 	sep := self defaultSeparators.
 	escape := self defaultEscapeChars 
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 DImplicitStringLexer >> isAtEnd [
 
 	^ currentChar isNil
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 DImplicitStringLexer >> isCurrentALetter [ 
 
 	"^ currentChar isAlphaNumeric or: [ currentChar = $' ]"
@@ -103,37 +105,37 @@ DImplicitStringLexer >> isCurrentALetter [
 	^ self isCurrentSeparator not
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 DImplicitStringLexer >> isCurrentCommentChar [
 
 	^ currentChar = $#
 ]
 
-{ #category : #eating }
+{ #category : 'eating' }
 DImplicitStringLexer >> isCurrentEscapeChar [
 
 	^ escape includes: currentChar 
 ]
 
-{ #category : #eating }
+{ #category : 'eating' }
 DImplicitStringLexer >> isCurrentSeparator [
 
 	^ sep includes: currentChar 
 ]
 
-{ #category : #eating }
+{ #category : 'eating' }
 DImplicitStringLexer >> isCurrentSpace [
 
 	^ white includes: currentChar 
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 DImplicitStringLexer >> isNotAtEnd [
 
 	^ currentChar isNotNil
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DImplicitStringLexer >> name [
 	| token |
 	token := (String new: 100) writeStream.
@@ -152,7 +154,7 @@ DImplicitStringLexer >> name [
 	^ token contents
 ]
 
-{ #category : #token }
+{ #category : 'token' }
 DImplicitStringLexer >> nextToken [
 	"Return a token or an empty string"
 
@@ -179,7 +181,7 @@ DImplicitStringLexer >> nextToken [
 
 ]
 
-{ #category : #token }
+{ #category : 'token' }
 DImplicitStringLexer >> nextTokens: aNumber [
   "Return some  tokens"
   | tokens |
@@ -188,7 +190,7 @@ DImplicitStringLexer >> nextTokens: aNumber [
   ^ tokens asArray
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DImplicitStringLexer >> on: aString [
 
 	stream := aString readStream.
@@ -196,33 +198,33 @@ DImplicitStringLexer >> on: aString [
 		self consume ]
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DImplicitStringLexer >> sep [
 	^ sep
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DImplicitStringLexer >> sep: anObject [
 	sep := anObject
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DImplicitStringLexer >> separatorCharacters: aCol [
 	sep := aCol
 	
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DImplicitStringLexer >> white [
 	^ white
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DImplicitStringLexer >> white: anObject [
 	white := anObject
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DImplicitStringLexer >> whitespaceCharacters: aCol [
 	white := aCol
 	

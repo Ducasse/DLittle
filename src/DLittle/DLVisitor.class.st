@@ -1,17 +1,19 @@
 Class {
-	#name : #DLVisitor,
-	#superclass : #Object,
-	#category : #'DLittle-DataStructure'
+	#name : 'DLVisitor',
+	#superclass : 'Object',
+	#category : 'DLittle-DataStructure',
+	#package : 'DLittle',
+	#tag : 'DataStructure'
 }
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLVisitor >> visitHead: aPair [
 
 	self visitPair: aPair
 
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLVisitor >> visitList: aList [
 
 	self visitHead: aList head.
@@ -19,12 +21,12 @@ DLVisitor >> visitList: aList [
 		ifTrue: [ self visitRest: aList rest ]
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLVisitor >> visitPair: aPair [
 
 ]
 
-{ #category : #visiting }
+{ #category : 'visiting' }
 DLVisitor >> visitRest: aCollectionOfPairs [
 
 	

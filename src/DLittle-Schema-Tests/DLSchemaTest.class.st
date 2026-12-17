@@ -112,6 +112,16 @@ DLSchemaTest >> testDeclaredTypeCanBeUsedAsValue [
 			isEmpty
 ]
 
+{ #category : 'tests - references' }
+DLSchemaTest >> testEntityCannotHaveBothAValueTypeAndAReference [
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A)
+		(entity: A (key: a) (value: string) (contains: R))
+		(entity: R (key: r) (value: string) (refers: A)))')
+		equals: #( 17 ) asSet
+]
+
 { #category : 'tests' }
 DLSchemaTest >> testEntityDeclaration [
 
@@ -209,6 +219,32 @@ DLSchemaTest >> testOccursMustBeAnOccurrence [
 DLSchemaTest >> testOpenMustBeABoolean [
 
 	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (open: yes)))') equals: #( 4 ) asSet
+]
+
+{ #category : 'tests - references' }
+DLSchemaTest >> testReferenceDeclaration [
+
+	| schema |
+	schema := DLSchema fromString: self coAuthorSchemaSource.
+	self assert: (schema entityNamed: 'With') isReference.
+	self assert: (schema entityNamed: 'With') referredEntityName equals: 'Author'.
+	self deny: (schema entityNamed: 'Author') isReference
+]
+
+{ #category : 'tests - references' }
+DLSchemaTest >> testReferredEntityMustBeDeclared [
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (refers: Autor)))')
+		equals: #( 6 ) asSet
+]
+
+{ #category : 'tests - references' }
+DLSchemaTest >> testReferredEntityMustHaveAValue [
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (contains: R)) (entity: R (key: r) (refers: A)))')
+		equals: #( 17 ) asSet
 ]
 
 { #category : 'tests' }

@@ -12,83 +12,85 @@ Next iteration should manage an escape character, and explicit list ""il fait be
 See DImplicitStringLexer for this.
 "
 Class {
-	#name : #DLexer,
-	#superclass : #Object,
+	#name : 'DLexer',
+	#superclass : 'Object',
 	#instVars : [
 		'stream',
 		'white',
 		'sep',
 		'currentChar'
 	],
-	#category : #'DLittle-Unused'
+	#category : 'DLittle-Unused',
+	#package : 'DLittle',
+	#tag : 'Unused'
 }
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLexer >> atEndValue [
 
 	^ ''
 ]
 
-{ #category : #eating }
+{ #category : 'eating' }
 DLexer >> consume [
 	
 	currentChar := stream next 
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLexer >> currentChar [
 
 	^ currentChar 
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DLexer >> defaultSeparators [
 	^ { $( . $) . $:}
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DLexer >> defaultWhitespaces [
 	^  { Character space. Character tab . Character lf . Character cr }. 
 
 ]
 
-{ #category : #eating }
+{ #category : 'eating' }
 DLexer >> eatFromExpectedCharacter: expectedCharacter [
 	currentChar = expectedCharacter
 		ifTrue: [ self consume ]
       ifFalse: [ Error new messageText: 'Expecting ', expectedCharacter asString, 'and got ', currentChar asString] 
 ]
 
-{ #category : #eating }
+{ #category : 'eating' }
 DLexer >> eatWhitespace [
 	[ white includes: currentChar ] whileTrue: [ self consume ]
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DLexer >> initialize [ 
 	white := self defaultWhitespaces. 
 	sep := self defaultSeparators 
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 DLexer >> isAtEnd [
 
 	^ currentChar isNil
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 DLexer >> isCurrentALetter [ 
 
 	^ currentChar isAlphaNumeric or: [ currentChar = $' ]
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 DLexer >> isNotAtEnd [
 
 	^ currentChar isNotNil
 ]
 
-{ #category : #token }
+{ #category : 'token' }
 DLexer >> name [
 	| token |
 	token := (String new: 100) writeStream.
@@ -98,7 +100,7 @@ DLexer >> name [
 	^ token contents
 ]
 
-{ #category : #token }
+{ #category : 'token' }
 DLexer >> nextToken [
 	"Return a token or an empty string"
 
@@ -125,7 +127,7 @@ DLexer >> nextToken [
 
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DLexer >> on: aString [
 
 	stream := aString readStream.
@@ -133,33 +135,33 @@ DLexer >> on: aString [
 		self consume ]
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLexer >> sep [
 	^ sep
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLexer >> sep: anObject [
 	sep := anObject
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DLexer >> separatorCharacters: aCol [
 	sep := aCol
 	
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLexer >> white [
 	^ white
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLexer >> white: anObject [
 	white := anObject
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 DLexer >> whitespaceCharacters: aCol [
 	white := aCol
 	

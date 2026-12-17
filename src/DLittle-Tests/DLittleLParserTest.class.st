@@ -2,12 +2,13 @@
 This class contains tests of a parser for a little parenthesised language.
 "
 Class {
-	#name : #DLittleLParserTest,
-	#superclass : #TestCase,
-	#category : #'DLittle-Tests'
+	#name : 'DLittleLParserTest',
+	#superclass : 'TestCase',
+	#category : 'DLittle-Tests',
+	#package : 'DLittle-Tests'
 }
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLittleLParserTest >> testParse [
 	| p list |
 	p := DLittleLParser new. 
@@ -21,7 +22,7 @@ DLittleLParserTest >> testParse [
 	self assert: list printString equals: '(author : Aldiss Brian (serie : helliconia (title : Le printemps d''helliconia (read : no) (style : SF) (price : 1)) (title : Helliconia l''ete (read : no) (style : SF) (price : 1)) (title : L''hiver d''helliconia (read : no) (style : SF) (price : 1)) (books : individual (title : L''instant de l''eclipse (read : no) (style : fantaisie) (price : 1)))))'
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLittleLParserTest >> testParseClassSide [
 	| list |
 	list := DLittleLParser parse: '(author : Aldiss Brian 
@@ -34,7 +35,13 @@ DLittleLParserTest >> testParseClassSide [
 	self assert: list printString equals: '(author : Aldiss Brian (serie : helliconia (title : Le printemps d''helliconia (read : no) (style : SF) (price : 1)) (title : Helliconia l''ete (read : no) (style : SF) (price : 1)) (title : L''hiver d''helliconia (read : no) (style : SF) (price : 1)) (books : individual (title : L''instant de l''eclipse (read : no) (style : fantaisie) (price : 1)))))'
 ]
 
-{ #category : #tests }
+{ #category : 'tests - errors' }
+DLittleLParserTest >> testParseColonWithoutValueRaisesError [
+
+	self should: [ DLittleLParser parse: '(price:)' ] raise: Error
+]
+
+{ #category : 'tests' }
 DLittleLParserTest >> testParseComma [
 	| p list |
 	p := DLittleLParser new. 
@@ -48,7 +55,7 @@ DLittleLParserTest >> testParseComma [
 	self assert: list printString equals: '(author : Aldiss Brian (serie : helliconia (title : Le printemps d''helliconia (read : no) (style : SF) (price : 1)) (title : Helliconia, l''ete (read : no) (style : SF) (price : 1)) (title : L''hiver d''helliconia (read : no) (style : SF) (price : 1)) (books : individual (title : L''instant de l''eclipse (read : no) (style : fantaisie) (price : 1)))))'
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLittleLParserTest >> testParseEmptyStringRaisesError [
 	| p pair |
 	p := DLittleLParser new. 
@@ -56,7 +63,35 @@ DLittleLParserTest >> testParseEmptyStringRaisesError [
 	
 ]
 
-{ #category : #tests }
+{ #category : 'tests - flags' }
+DLittleLParserTest >> testParseFlag [
+
+	| node |
+	node := DLittleLParser parse: '(signed)'.
+	self assert: node key equals: 'signed'.
+	self assert: node value isNil.
+	self assert: node restIsEmpty
+]
+
+{ #category : 'tests - flags' }
+DLittleLParserTest >> testParseFlagAsFirstChildOfNodeWithoutValue [
+
+	| node |
+	node := DLittleLParser parse: '(title: (signed) (price: 10))'.
+	self assert: node value isNil.
+	self assert: (node rest collect: [ :each | each key ] as: Array) equals: #( 'signed' 'price' )
+]
+
+{ #category : 'tests - flags' }
+DLittleLParserTest >> testParseFlagsAmongChildren [
+
+	| node |
+	node := DLittleLParser parse: '(title: The Talisman (signed) (hardcover) (price: 10))'.
+	self assert: (node rest collect: [ :each | each key ] as: Array) equals: #( 'signed' 'hardcover' 'price' ).
+	self assert: (node rest collect: [ :each | each value ] as: Array) equals: #( nil nil '10' )
+]
+
+{ #category : 'tests' }
 DLittleLParserTest >> testParseFullExample [
 	| p list |
 	p := DLittleLParser new. 
@@ -79,7 +114,14 @@ DLittleLParserTest >> testParseFullExample [
 '(read : no) (style : fantaisie) (price : 1))))'
 ]
 
-{ #category : #'tests - multiple' }
+{ #category : 'tests - errors' }
+DLittleLParserTest >> testParseInnerColonWithoutValueRaisesError [
+	"The parentheses are balanced in excess so that only the missing value can be the cause of the error."
+
+	self should: [ DLittleLParser parse: '(title: Dune (price:)))' ] raise: Error
+]
+
+{ #category : 'tests - multiple' }
 DLittleLParserTest >> testParseMultiple [
 	| p pair |
 	p := DLittleLParser new. 
@@ -91,7 +133,7 @@ DLittleLParserTest >> testParseMultiple [
 	self assert: pair second printString equals: '(title : Helliconia l''ete (read : no) (style : SF) (price : 1))'.
 ]
 
-{ #category : #'tests - multiple' }
+{ #category : 'tests - multiple' }
 DLittleLParserTest >> testParseMultipleEmptyString [
 	| p pair |
 	p := DLittleLParser new. 
@@ -99,7 +141,7 @@ DLittleLParserTest >> testParseMultipleEmptyString [
 	self assert: pair size equals: 0.
 ]
 
-{ #category : #'tests - multiple' }
+{ #category : 'tests - multiple' }
 DLittleLParserTest >> testParseMultipleSimplePair [
 	| p pair |
 	p := DLittleLParser new. 
@@ -115,7 +157,13 @@ DLittleLParserTest >> testParseMultipleSimplePair [
 	self assert: pair second printString equals: '(price : 4)'
 ]
 
-{ #category : #tests }
+{ #category : 'tests - errors' }
+DLittleLParserTest >> testParseNodeWithoutKeyRaisesError [
+
+	self should: [ DLittleLParser parse: '(title: Dune ()))' ] raise: Error
+]
+
+{ #category : 'tests' }
 DLittleLParserTest >> testParseSimplePair [
 	| p pair |
 	p := DLittleLParser new. 
@@ -125,7 +173,7 @@ DLittleLParserTest >> testParseSimplePair [
 	self assert: pair printString equals: '(read : 1)'
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLittleLParserTest >> testParseSimplePairWithRest [
 	| p list |
 	p := DLittleLParser new. 
@@ -136,7 +184,7 @@ DLittleLParserTest >> testParseSimplePairWithRest [
 	self assert: list printString equals: '(firstKey : firstValue (secondKey : secondValue))'
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLittleLParserTest >> testParseSimplePairWithRest2 [
 	| p list |
 	p := DLittleLParser new. 
@@ -144,7 +192,7 @@ DLittleLParserTest >> testParseSimplePairWithRest2 [
 	self assert: list printString equals: '(firstKey : firstValue (secondKey : secondValue (key : val)))'
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLittleLParserTest >> testParseSimplePairWithRestList [
 	| p list |
 	p := DLittleLParser new. 
@@ -156,7 +204,7 @@ DLittleLParserTest >> testParseSimplePairWithRestList [
 	self assert: list printString equals: '(firstKey : firstValue (secondKey : secondValue) (thirdKey : thirdValue))'
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLittleLParserTest >> testParseSimplePairWithoutValue [
 	| p pair |
 	p := DLittleLParser new. 
@@ -166,7 +214,7 @@ DLittleLParserTest >> testParseSimplePairWithoutValue [
 	self assert: pair printString equals: '(read : nil (details : none))'
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLittleLParserTest >> testParseStrangeCharacters [
 	| p list |
 	p := DLittleLParser new. 
@@ -174,7 +222,15 @@ DLittleLParserTest >> testParseStrangeCharacters [
 	self assert: list value equals: 'a superb identifier t|,~/< >  ?'
 ]
 
-{ #category : #'tests  skipped value' }
+{ #category : 'tests - flags' }
+DLittleLParserTest >> testPrintedFlagIsParsedBack [
+
+	| source |
+	source := '(title : The Talisman (signed) (price : 10))'.
+	self assert: (DLittleLParser parse: source) printString equals: source
+]
+
+{ #category : 'tests  skipped value' }
 DLittleLParserTest >> testSkippingInnerValue [
 
 	| p pair |
@@ -185,7 +241,7 @@ DLittleLParserTest >> testSkippingInnerValue [
 
 ]
 
-{ #category : #'tests  skipped value' }
+{ #category : 'tests  skipped value' }
 DLittleLParserTest >> testSkippingTopLevelValue [
 	| p pair |
 	p := DLittleLParser new. 
@@ -195,7 +251,7 @@ DLittleLParserTest >> testSkippingTopLevelValue [
 	self assert: pair printString equals: '(read : nil (details : none) (zork : 4))'
 ]
 
-{ #category : #'tests  skipped value' }
+{ #category : 'tests  skipped value' }
 DLittleLParserTest >> testSkippingTopLevelValue2 [
 	| p pair |
 	p := DLittleLParser new. 

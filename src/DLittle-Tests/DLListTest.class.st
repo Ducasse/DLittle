@@ -1,10 +1,11 @@
 Class {
-	#name : #DLListTest,
-	#superclass : #TestCase,
-	#category : #'DLittle-Tests'
+	#name : 'DLListTest',
+	#superclass : 'TestCase',
+	#category : 'DLittle-Tests',
+	#package : 'DLittle-Tests'
 }
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testAddingAPairIsAddingThisPairLast [
 	
 	| l |
@@ -21,13 +22,13 @@ DLListTest >> testAddingAPairIsAddingThisPairLast [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testCharLf [
 	
 	self assert: Character lf asString equals: (String streamContents: [:s | s lf ])
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testCharLf2 [
 	"this test is special because it embedds a string that contains a lf"
 
@@ -41,7 +42,7 @@ DLListTest >> testCharLf2 [
 '
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testCreation [
 	
 	| l |
@@ -53,7 +54,7 @@ DLListTest >> testCreation [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testCreationSimple [
 	
 	| l |
@@ -65,7 +66,7 @@ DLListTest >> testCreationSimple [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testDo [
 	
 	| l sum |
@@ -79,7 +80,7 @@ DLListTest >> testDo [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testKeysAndValuesDo [
 	
 	| l sum |
@@ -93,7 +94,7 @@ DLListTest >> testKeysAndValuesDo [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testLast [
 	
 	| l |
@@ -107,7 +108,7 @@ DLListTest >> testLast [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testPairAtKeyIfAbsent [
 	
 	| l |
@@ -121,7 +122,7 @@ DLListTest >> testPairAtKeyIfAbsent [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testPolymorphicCreationMessage [
 	
 	| l |
@@ -135,7 +136,7 @@ DLListTest >> testPolymorphicCreationMessage [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testPrintOn [
 	
 	| l |
@@ -148,7 +149,7 @@ DLListTest >> testPrintOn [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testPrintOnListOfList [
 	
 	| l |
@@ -162,7 +163,7 @@ DLListTest >> testPrintOnListOfList [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testPrintOnSimpleVersion [
 	
 	| l |
@@ -172,7 +173,7 @@ DLListTest >> testPrintOnSimpleVersion [
  
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testPrintPrettyOn [
 	
 	| l |
@@ -184,7 +185,7 @@ DLListTest >> testPrintPrettyOn [
 	"Pay attention that the string should contain lf and not cr"
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testRemoveFromRest [
 	
 	| l sum p |
@@ -198,7 +199,7 @@ DLListTest >> testRemoveFromRest [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testRestDo [
 	
 	| l sum |
@@ -212,7 +213,7 @@ DLListTest >> testRestDo [
 
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 DLListTest >> testRestDo2 [
 	
 	| l sum |

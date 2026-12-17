@@ -8,49 +8,51 @@ I represent a pair: a:b and c:d in the following
 The question could be if it should have the same query method than DLList related to rest. 
 "
 Class {
-	#name : #DLPair,
-	#superclass : #Object,
+	#name : 'DLPair',
+	#superclass : 'Object',
 	#instVars : [
 		'key',
 		'value'
 	],
-	#category : #'DLittle-DataStructure'
+	#category : 'DLittle-DataStructure',
+	#package : 'DLittle',
+	#tag : 'DataStructure'
 }
 
-{ #category : #'instance creation' }
+{ #category : 'instance creation' }
 DLPair class >> key: aKey value: aValue [ 
 	^ self new key: aKey ; value: aValue; yourself
 ]
 
-{ #category : #'instance creation' }
+{ #category : 'instance creation' }
 DLPair class >> null [ 
 
 	^ self new 
 ]
 
-{ #category : #visit }
+{ #category : 'visit' }
 DLPair >> accept: aVisitor [
 
 	aVisitor visitPair: self
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLPair >> key [
 	^ key
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLPair >> key: aString [ 
 	key := aString
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLPair >> key: aKey value: aValue [ 
 	key := aKey.
 	value := aValue
 ]
 
-{ #category : #printing }
+{ #category : 'printing' }
 DLPair >> printBodyOn: aStream [
 
 	aStream << key asString.
@@ -60,7 +62,7 @@ DLPair >> printBodyOn: aStream [
 
 ]
 
-{ #category : #printing }
+{ #category : 'printing' }
 DLPair >> printOn: aStream [
 
 	aStream << '('.
@@ -69,7 +71,7 @@ DLPair >> printOn: aStream [
 
 ]
 
-{ #category : #printing }
+{ #category : 'printing' }
 DLPair >> printPrettyOn: aStream [
 
 	aStream << '('.
@@ -78,12 +80,12 @@ DLPair >> printPrettyOn: aStream [
 
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLPair >> value [
 	^ value
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 DLPair >> value: anObject [
 	value := anObject
 ]
