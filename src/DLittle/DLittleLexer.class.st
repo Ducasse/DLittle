@@ -1,14 +1,31 @@
 "
-I split a DLittle document into tokens for `DLittleLParser`, which creates me and asks me for each `nextToken`.
+I split a DLittle document into tokens. `DLittleLParser` asks me for them one by one with `nextToken`.
 
-I recognise:
-- separators: `(`, `)` and `:`, answered as characters;
-- texts: everything up to the next separator, answered as strings. The spaces inside a text are kept, and those around it are removed. Texts need no quotes: `Aldiss / Brian` and `C# 4` are texts;
-- the escape character `\`: the character that follows it belongs to the text, even when it is a separator.
+A token is either a separator (`(`, `)` or `:`) or a text, i.e., everything up to the next separator. Texts need no quotes: `Aldiss / Brian`, `Dune, the book` and `C# 4` are texts.
 
-I answer an empty string at the end of the input.
+## Examples
 
-Whitespaces and separators can be customised using setters. There is no syntax for comments.
+```
+DLittleLexer instanceBook allTokens
+```
+
+## Design Rationale
+
+- Texts are not quoted because DLittle documents are written by hand. The price is that a separator inside a text must be escaped with `\`.
+- The spaces inside a text are kept, and those around it are removed, so documents can be indented freely.
+- I do not interpret texts: `1`, `true` and `signed` are all strings. Giving them a type is the job of a schema.
+- There is no syntax for comments: `#` is an ordinary character.
+
+## Usage
+
+1. `DLittleLParser>>parse:` and `DLittleLParser>>parseMultiple:` create me and give me the document with `on:`.
+2. The parser sends me `nextToken` until it has read what it needs.
+3. I am then no longer useful: I keep my position in the document, so I read one document only.
+
+## Implementation Notes
+
+- Separators are answered as characters and texts as strings. The parser relies on this difference: an escaped `\(` is a text, and not an opening parenthesis.
+- At the end of the document I answer an empty string (`atEndValue`).
 "
 Class {
 	#name : 'DLittleLexer',
@@ -24,6 +41,16 @@ Class {
 	#package : 'DLittle',
 	#tag : 'Parser'
 }
+
+{ #category : 'instances' }
+DLittleLexer class >> instanceBook [
+	"A lexer ready to read a book whose title contains spaces, a comma and escaped parentheses."
+
+	<sampleInstance>
+	^ self new
+		  on: '(title: Dune, the book \(1965\) (signed) (price: 8))';
+		  yourself
+]
 
 { #category : 'token' }
 DLittleLexer >> allTokens [
