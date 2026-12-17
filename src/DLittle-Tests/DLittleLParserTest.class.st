@@ -8,6 +8,17 @@ Class {
 	#package : 'DLittle-Tests'
 }
 
+{ #category : 'helpers' }
+DLittleLParserTest >> parseErrorOf: aString [
+	"Answer the message of the error raised by parsing aString, nil when there is none."
+
+	^ [
+		  DLittleLParser parse: aString.
+		  nil ]
+		  on: Error
+		  do: [ :error | error messageText ]
+]
+
 { #category : 'tests' }
 DLittleLParserTest >> testParse [
 	| p list |
@@ -63,6 +74,12 @@ DLittleLParserTest >> testParseEmptyStringRaisesError [
 	
 ]
 
+{ #category : 'tests - errors' }
+DLittleLParserTest >> testParseExtraClosingParenthesisRaisesError [
+
+	self assert: (self parseErrorOf: '(a: b))') equals: 'Unexpected ) after the end of a'
+]
+
 { #category : 'tests - flags' }
 DLittleLParserTest >> testParseFlag [
 
@@ -114,6 +131,12 @@ DLittleLParserTest >> testParseFullExample [
 '(read : no) (style : fantaisie) (price : 1))))'
 ]
 
+{ #category : 'tests' }
+DLittleLParserTest >> testParseIgnoresWhitespaceAfterNode [
+
+	self assert: (DLittleLParser parse: '(a: b) ' , String crlf , String tab) printString equals: '(a : b)'
+]
+
 { #category : 'tests - errors' }
 DLittleLParserTest >> testParseInnerColonWithoutValueRaisesError [
 	"The parentheses are balanced in excess so that only the missing value can be the cause of the error."
@@ -155,6 +178,13 @@ DLittleLParserTest >> testParseMultipleSimplePair [
 	self assert: pair second key equals: 'price'.
 	self assert: pair second value equals: '4'.
 	self assert: pair second printString equals: '(price : 4)'
+]
+
+{ #category : 'tests - errors' }
+DLittleLParserTest >> testParseNodeClosedTooEarlyRaisesError [
+	"An extra parenthesis after d closes the document before e."
+
+	self assert: (self parseErrorOf: '(a: b (c: d)) (e: f))') equals: 'Unexpected ( after the end of a'
 ]
 
 { #category : 'tests - errors' }
@@ -220,6 +250,12 @@ DLittleLParserTest >> testParseStrangeCharacters [
 	p := DLittleLParser new. 
 	list := p parse: '(foo : a superb identifier t|,~/< >  ?)'.	
 	self assert: list value equals: 'a superb identifier t|,~/< >  ?'
+]
+
+{ #category : 'tests - errors' }
+DLittleLParserTest >> testParseTextAfterNodeRaisesError [
+
+	self assert: (self parseErrorOf: '(a: b) zzz') equals: 'Unexpected zzz after the end of a'
 ]
 
 { #category : 'tests - flags' }

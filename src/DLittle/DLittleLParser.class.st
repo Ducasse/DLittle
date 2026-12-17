@@ -109,6 +109,15 @@ DLittleLParser class >> parse: aString [
 ]
 
 { #category : 'parsing' }
+DLittleLParser >> checkNothingFollows: aNode [
+	"A parenthesis closed too early would otherwise hide the end of a document."
+
+	| token |
+	token := l nextToken.
+	token = l atEndValue ifFalse: [ self error: 'Unexpected ' , token asString , ' after the end of ' , aNode key ]
+]
+
+{ #category : 'parsing' }
 DLittleLParser >> isText: aToken [
 	"Separators are characters, and the end of the input is an empty string."
 
@@ -116,11 +125,15 @@ DLittleLParser >> isText: aToken [
 ]
 
 { #category : 'parsing' }
-DLittleLParser >> parse: aString [ 
+DLittleLParser >> parse: aString [
+	"Answer the only node of aString. Use parseMultiple: when there are several nodes."
 
+	| node |
 	l := DImplicitStringLexer new.
 	l on: aString.
-	^ self scanPair
+	node := self scanPair.
+	self checkNothingFollows: node.
+	^ node
 ]
 
 { #category : 'parsing' }

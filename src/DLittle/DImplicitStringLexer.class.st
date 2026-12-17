@@ -98,11 +98,10 @@ DImplicitStringLexer >> isAtEnd [
 ]
 
 { #category : 'testing' }
-DImplicitStringLexer >> isCurrentALetter [ 
+DImplicitStringLexer >> isCurrentALetter [
+	"The end of the input is not a letter: a text stops there."
 
-	"^ currentChar isAlphaNumeric or: [ currentChar = $' ]"
-	
-	^ self isCurrentSeparator not
+	^ self isNotAtEnd and: [ self isCurrentSeparator not ]
 ]
 
 { #category : 'testing' }
