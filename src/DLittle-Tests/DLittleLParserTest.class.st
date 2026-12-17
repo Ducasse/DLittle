@@ -277,17 +277,6 @@ DLittleLParserTest >> testPrintedFlagIsParsedBack [
 ]
 
 { #category : 'tests  skipped value' }
-DLittleLParserTest >> testSkippingInnerValue [
-
-	| p pair |
-	self skip. 
-	p := DLittleLParser new. 
-	pair := p parse: '(read : true (details : ) (zork : 4))'.
-	self assert: pair printString equals: '(read : true (details : nil) (zork : 4))'
-
-]
-
-{ #category : 'tests  skipped value' }
 DLittleLParserTest >> testSkippingTopLevelValue [
 	| p pair |
 	p := DLittleLParser new. 
