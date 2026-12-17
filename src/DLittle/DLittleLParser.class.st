@@ -1,95 +1,45 @@
 "
-A little list description language parser named DLittle.
+I parse DLittle, a little language to describe data, and answer a tree of `DLList`. My key messages are `parse:`, for a document with one node, and `parseMultiple:`, for a sequence of nodes.
 
-
-```
-(a:b 
-	(c:d (e:f) (g:h))
-	(z:k (r:t) (p:q)))
-```
-
-Hand written to feel the pain. 
-The idea is to refactor it to get a canonical shape. 
+A DLittle node has a key, and optionally a value and child nodes:
 
 ```
-(author : Aldiss, Brian 
-  (serie : helliconia  
-   		(title: Le printemps d''helliconia (read: no)  (style: SF) (price: 1))
-  	 	(title: Helliconia, l''ete (read: no)  (style: SF) (price: 1))
- 	  	(title: L''hiver d''helliconia (read: no)  (style: SF) (price: 1)))
-  (books : default
-    	( title: L''instant de l''eclipse (read: no)  (style: fantaisie) (price: 1))))
+Node  ::= '(' Key ':' Value Node* ')'
+        | '(' Key ':' Node+ ')'
+        | '(' Key ')'
+Key   ::= Text
+Value ::= Text
 ```
 
-In yaml 
-	a:b is a dict at:put: 
-	- is a list of item
-i.e.,
+The last form is a flag, such as `(signed)`: its key says everything.
 
-Moorcock, Michael : 
-  Legende d'hawkmoon secret des Runes : 
-   - { title: Le joyau noir, number: 1, read: no, originalTitle: ""The jewel in the Skull"", year: 1967}
-   - { title: Le dieu fou, number: 2, read: no, originalTitle: ""The Mad God’s Amulet"", year: 1968}
-  Legende d'hawkmoon secret des Compte d'airain : 
-   - { title: Le comte Airain, number: 5, read: no, originalTitle: ""Count Brass"", year: 1973}
-   - { title: Le champion de Garathorm, number: 6, read: no, originalTitle: ""The Champion of Garathorm"", year: 1973}
-   - { title:  La quête de Tanelorn, number: 7, read: no, originalTitle: ""The quest of Garathorm"", year: 1975}
-
-In DLittle we get list by construction. 
-
+## Examples
 
 ```
-DLittle Grammar:
-start -> Pair
-Pair ->  '(' Key ':' Value Following ')' | '(' Key ':' Pair Following ')' | '(' Key ')'	
-Following ->   ('(' Pair ')') *
-Key -> char*
-Value -> char*
+DLittleLParser exampleSerie
 ```
 
-##  To do Next iteration
+## Design Rationale
 
-- escape character \?
-- and/or using "" for a string when eveything is escaped. ""
-	
-- Now we have only on sexp like stuff (with nested sexp)
+- There is one construct only. A list is a node with several children, which may have the same key, so there is no separate syntax for lists and dictionaries.
+- A colon announces a value or children. `(price:)` is therefore an error and not a flag: its author probably forgot the price.
+- `parse:` raises an error when something follows the node. A parenthesis closed too early would otherwise hide the end of the document.
+- I do not interpret values: they are all strings. Checking them is the job of `DLSchema`, in the package `DLittle-Schema`.
+- I am written by hand, as a recursive descent parser that reads one token at a time and never goes back.
 
-```
-(a:b 
-	(c:d (e:f) (g:h))
-	(c:d (e:f) (g:h)))
-```
-Do we want to have list of sexp without having nesting?
-It would means that the file can be cut in the middle and we lost half of data.
-		
-A possible variation is to introduce , to avoid ( )
+## Usage
 
-```
-(author : Aldiss / Brian 
-  (serie : helliconia  
-   		(title: Le printemps d'helliconia, read: no,  style: SF, price: 1)
-  	 	(title: Helliconia, l'ete, read: no,  style: SF, price: 1)
- 	  	(title: L'hiver d'helliconia, read: no,  style: SF, price: 1))
-  (books:
-    	( title: L'instant de l'eclipse, read: no,  style: fantaisie, price: 1))
-```
+1. Clients send `parse:` to my class, or `parse:` and `parseMultiple:` to an instance. `DLSchema` does so to read schemas and documents.
+2. For each of these messages I create a `DLittleLexer`, which gives me the tokens.
+3. I answer the tree, or raise an `Error` at the first mistake.
 
+An instance can parse several documents, one after the other. It should not be shared between processes, since it holds the current lexer.
 
-Next point is to have a DTD like description (expressed in DLittle) to map key to models.
-The idea there is how to map DLittle expression so a more complex meta model: books, series, authors...
+## Implementation Notes
 
-```
-DTD
-<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
-<!DOCTYPE liste_de_gens [
- <!ELEMENT liste_de_gens (personne)*>
- <!ELEMENT personne (nom, date_de_naissance?, genre?, numero_de_secu?)>
- <!ELEMENT nom (#PCDATA)>
- <!ELEMENT date_de_naissance (#PCDATA)>
- <!ELEMENT genre (#PCDATA | masculin | féminin) ""féminin"">
- <!ELEMENT numero_de_secu (#PCDATA)>
-]>
-```
+- A node without value has `nil` as value, whether it is a flag or has children. `DLList>>isFlag` distinguishes the two.
+- Errors do not give the position of the mistake.
+- `parseMultiple:` raises an error when spaces follow the last node.
 "
 Class {
 	#name : 'DLittleLParser',
@@ -101,6 +51,23 @@ Class {
 	#package : 'DLittle',
 	#tag : 'Parser'
 }
+
+{ #category : 'examples' }
+DLittleLParser class >> exampleSerie [
+	"Inspect the tree of a series: a node with a value, a flag and children."
+
+	<example>
+	(self instanceDefault parse: '(serie: Broken Earth
+	(title: The fifth season (signed) (number: 1) (price: 23))
+	(title: The obelisk gate (number: 2) (price: 23)))') inspect
+]
+
+{ #category : 'instances' }
+DLittleLParser class >> instanceDefault [
+
+	<sampleInstance>
+	^ self new
+]
 
 { #category : 'parsing' }
 DLittleLParser class >> parse: aString [ 
