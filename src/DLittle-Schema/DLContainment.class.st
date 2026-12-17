@@ -1,5 +1,5 @@
 "
-I represent a (contains: Entity (occurs: ...)) declaration. occurs is one of one (default), optional, many, some.
+I represent a (contains: Entity (occurs: ...)) declaration. occurs is one of one (default), optional, zeroOrMore, oneOrMore.
 "
 Class {
 	#name : 'DLContainment',
@@ -50,7 +50,7 @@ DLContainment >> maximum [
 { #category : 'accessing' }
 DLContainment >> minimum [
 
-	^ (#( 'one' 'some' ) includes: occurs)
+	^ (#( 'one' 'oneOrMore' ) includes: occurs)
 		  ifTrue: [ 1 ]
 		  ifFalse: [ 0 ]
 ]

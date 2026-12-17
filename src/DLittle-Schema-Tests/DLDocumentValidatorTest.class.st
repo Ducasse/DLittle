@@ -157,6 +157,12 @@ DLDocumentValidatorTest >> testNumberIsChecked [
 ]
 
 { #category : 'tests' }
+DLDocumentValidatorTest >> testOneOrMoreRequiresAtLeastOne [
+
+	self assert: (self rulesOfDocument: '(author: Aldiss (serie: helliconia))') equals: #( 2 ) asSet
+]
+
+{ #category : 'tests' }
 DLDocumentValidatorTest >> testOptionalAcceptsAtMostOne [
 
 	self
@@ -167,7 +173,7 @@ DLDocumentValidatorTest >> testOptionalAcceptsAtMostOne [
 ]
 
 { #category : 'tests' }
-DLDocumentValidatorTest >> testOptionalAndManyMayBeAbsent [
+DLDocumentValidatorTest >> testOptionalAndZeroOrMoreMayBeAbsent [
 
 	self assert: (self rulesOfDocument: '(author: Aldiss)') isEmpty
 ]
@@ -217,12 +223,6 @@ DLDocumentValidatorTest >> testRepeatedExtraKeyIsRejected [
 DLDocumentValidatorTest >> testSchemaValidatesItsOwnDocuments [
 
 	self assert: (DLSchema meta validateString: self librarySchemaSource) isEmpty
-]
-
-{ #category : 'tests' }
-DLDocumentValidatorTest >> testSomeRequiresAtLeastOne [
-
-	self assert: (self rulesOfDocument: '(author: Aldiss (serie: helliconia))') equals: #( 2 ) asSet
 ]
 
 { #category : 'tests' }

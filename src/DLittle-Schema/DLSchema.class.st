@@ -36,8 +36,8 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		An optional child of contains telling how often the contained entity may appear:
 			one       exactly once (the default when occurs is omitted)
 			optional  zero or one
-			many      zero or more
-			some      one or more
+			zeroOrMore  zero or more
+			oneOrMore   one or more
 		For example, below an Entity has exactly one Key (default), at most one Value and any number of Contains.
 		The allowed words are themselves declared as the closed type occurrence at the end.
 
@@ -54,15 +54,15 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		(root: Schema)
 		(entity: Schema   (key: schema)   (value: name)
 			(contains: Root)
-			(contains: Entity (occurs: some))
-			(contains: Type   (occurs: many)))
+			(contains: Entity (occurs: oneOrMore))
+			(contains: Type   (occurs: zeroOrMore)))
 		(entity: Root     (key: root)     (value: name))
 		(entity: Entity   (key: entity)   (value: name)
 			(contains: Key)
 			(contains: Value    (occurs: optional))
 			(contains: Refers   (occurs: optional))
 			(contains: Open     (occurs: optional))
-			(contains: Contains (occurs: many)))
+			(contains: Contains (occurs: zeroOrMore)))
 		(entity: Key      (key: key)      (value: name))
 		(entity: Value    (key: value)    (value: name))
 		(entity: Refers   (key: refers)   (value: name))
@@ -72,15 +72,15 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		(entity: Occurs   (key: occurs)   (value: occurrence))
 		(entity: Type     (key: type)     (value: name)
 			(contains: Base)
-			(contains: Choice (occurs: many))
-			(contains: Alias  (occurs: many)))
+			(contains: Choice (occurs: zeroOrMore))
+			(contains: Alias  (occurs: zeroOrMore)))
 		(entity: Base     (key: base)     (value: name))
 		(entity: Choice   (key: choice)   (value: string))
 		(entity: Alias    (key: alias)    (value: string)
 			(contains: For))
 		(entity: For      (key: for)      (value: string))
 		(type: occurrence (base: string)
-			(choice: one) (choice: optional) (choice: many) (choice: some)))
+			(choice: one) (choice: optional) (choice: zeroOrMore) (choice: oneOrMore)))
 ```			
 		
 "
@@ -180,12 +180,12 @@ DLSchema class >> librarySchemaSource [
 	^ '(schema: library
 		(root: Author)
 		(entity: Author     (key: author) (value: string)
-			(contains: Serie      (occurs: many))
+			(contains: Serie      (occurs: zeroOrMore))
 			(contains: Standalone (occurs: optional)))
 		(entity: Serie      (key: serie)  (value: string)
-			(contains: Book (occurs: some)))
+			(contains: Book (occurs: oneOrMore)))
 		(entity: Standalone (key: books)  (value: string)
-			(contains: Book (occurs: some)))
+			(contains: Book (occurs: oneOrMore)))
 		(entity: Book       (key: title)  (value: string)
 			(open: true)
 			(contains: Read) (contains: Style) (contains: Price))
@@ -234,10 +234,10 @@ DLSchema class >> metaSource [
 
 	Occurs:
 		An optional child of contains telling how often the contained entity may appear:
-			one       exactly once (the default when occurs is omitted)
-			optional  zero or one
-			many      zero or more
-			some      one or more
+			one         exactly once (the default when occurs is omitted)
+			optional    zero or one
+			zeroOrMore  zero or more
+			oneOrMore   one or more
 		For example, below an Entity has exactly one Key (default), at most one Value and any number of Contains.
 		The allowed words are themselves declared as the closed type occurrence at the end.
 
@@ -253,15 +253,15 @@ DLSchema class >> metaSource [
 		(root: Schema)
 		(entity: Schema   (key: schema)   (value: name)
 			(contains: Root)
-			(contains: Entity (occurs: some))
-			(contains: Type   (occurs: many)))
+			(contains: Entity (occurs: oneOrMore))
+			(contains: Type   (occurs: zeroOrMore)))
 		(entity: Root     (key: root)     (value: name))
 		(entity: Entity   (key: entity)   (value: name)
 			(contains: Key)
 			(contains: Value    (occurs: optional))
 			(contains: Refers   (occurs: optional))
 			(contains: Open     (occurs: optional))
-			(contains: Contains (occurs: many)))
+			(contains: Contains (occurs: zeroOrMore)))
 		(entity: Key      (key: key)      (value: name))
 		(entity: Value    (key: value)    (value: name))
 		(entity: Refers   (key: refers)   (value: name))
@@ -271,15 +271,15 @@ DLSchema class >> metaSource [
 		(entity: Occurs   (key: occurs)   (value: occurrence))
 		(entity: Type     (key: type)     (value: name)
 			(contains: Base)
-			(contains: Choice (occurs: many))
-			(contains: Alias  (occurs: many)))
+			(contains: Choice (occurs: zeroOrMore))
+			(contains: Alias  (occurs: zeroOrMore)))
 		(entity: Base     (key: base)     (value: name))
 		(entity: Choice   (key: choice)   (value: string))
 		(entity: Alias    (key: alias)    (value: string)
 			(contains: For))
 		(entity: For      (key: for)      (value: string))
 		(type: occurrence (base: string)
-			(choice: one) (choice: optional) (choice: many) (choice: some)))'
+			(choice: one) (choice: optional) (choice: zeroOrMore) (choice: oneOrMore)))'
 ]
 
 { #category : 'checking' }

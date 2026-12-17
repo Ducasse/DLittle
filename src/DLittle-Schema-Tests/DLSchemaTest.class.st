@@ -193,8 +193,8 @@ DLSchemaTest >> testOccursBounds [
 			          containment minimum.
 			          containment maximum } ].
 	self assert: (bounds value: 'optional') equals: #( 0 1 ).
-	self assert: (bounds value: 'many') equals: #( 0 nil ).
-	self assert: (bounds value: 'some') equals: #( 1 nil )
+	self assert: (bounds value: 'zeroOrMore') equals: #( 0 nil ).
+	self assert: (bounds value: 'oneOrMore') equals: #( 1 nil )
 ]
 
 { #category : 'tests' }
