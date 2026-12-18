@@ -93,7 +93,7 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 			(contains: Root)
 			(contains: Entity (occurs: oneOrMore))
 			(contains: Type   (occurs: zeroOrMore)))
-		(entity: Root     (key: root)     (value: name))
+		(entity: Root     (key: root)     (refers: Entity))
 		(entity: Entity   (key: entity)   (value: name)
 			(contains: Key)
 			(contains: Value    (occurs: optional))
@@ -104,7 +104,7 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		(entity: Value    (key: value)    (value: name))
 		(entity: Refers   (key: refers)   (value: name))
 		(entity: Open     (key: open)     (value: boolean))
-		(entity: Contains (key: contains) (value: name)
+		(entity: Contains (key: contains) (refers: Entity)
 			(contains: Occurs (occurs: optional)))
 		(entity: Occurs   (key: occurs)   (value: occurrence))
 		(entity: Type     (key: type)     (value: name)
@@ -247,6 +247,13 @@ DLSchema class >> librarySchemaSource [
 ]
 
 { #category : 'private - demo' }
+DLSchema class >> librarySchemaSourceWithTypeTypo [
+	"The library schema where Style has the value type genres instead of genre."
+
+	^ self librarySchemaSource copyReplaceAll: '(value: genre)' with: '(value: genres)'
+]
+
+{ #category : 'private - demo' }
 DLSchema class >> librarySchemaSourceWithTypo [
 	"The schema of the library example, where Serie contains Bok instead of Book."
 
@@ -281,6 +288,9 @@ DLSchema class >> metaSource [
 	Refers:
 		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
 		document, so the values of the nodes of Entity are unique (rule 17).
+		Root and Contains use it: their value must be the name of a declared entity, and entity names are
+		unique. The generic validator checks this, so a typo such as (contains: Bok) is reported without
+		code specific to schemas.
 
 	Contains:
 		(contains: Entity) declares that Entity may appear as a child. Lists are never packed into a value:
@@ -310,7 +320,7 @@ DLSchema class >> metaSource [
 			(contains: Root)
 			(contains: Entity (occurs: oneOrMore))
 			(contains: Type   (occurs: zeroOrMore)))
-		(entity: Root     (key: root)     (value: name))
+		(entity: Root     (key: root)     (refers: Entity))
 		(entity: Entity   (key: entity)   (value: name)
 			(contains: Key)
 			(contains: Value    (occurs: optional))
@@ -321,7 +331,7 @@ DLSchema class >> metaSource [
 		(entity: Value    (key: value)    (value: name))
 		(entity: Refers   (key: refers)   (value: name))
 		(entity: Open     (key: open)     (value: boolean))
-		(entity: Contains (key: contains) (value: name)
+		(entity: Contains (key: contains) (refers: Entity)
 			(contains: Occurs (occurs: optional)))
 		(entity: Occurs   (key: occurs)   (value: occurrence))
 		(entity: Type     (key: type)     (value: name)

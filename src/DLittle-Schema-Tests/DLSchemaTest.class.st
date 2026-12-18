@@ -5,6 +5,13 @@ Class {
 	#package : 'DLittle-Schema-Tests'
 }
 
+{ #category : 'helpers' }
+DLSchemaTest >> issuesOf: aSchemaString replacing: aString with: anotherString [
+
+	self assert: (aSchemaString includesSubstring: aString).
+	^ (DLSchema problemsIn: (aSchemaString copyReplaceAll: aString with: anotherString)) collect: [ :each | each printString ] as: Array
+]
+
 { #category : 'tests' }
 DLSchemaTest >> testAliasMustTargetAChoice [
 
@@ -89,8 +96,9 @@ DLSchemaTest >> testChoiceMustBeValidForBase [
 
 { #category : 'tests' }
 DLSchemaTest >> testContainedEntityMustBeDeclared [
+	"The self-description declares Contains with (refers: Entity)."
 
-	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (contains: Bok)))') equals: #( 6 ) asSet
+	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (contains: Bok)))') equals: #( 17 ) asSet
 ]
 
 { #category : 'tests' }
@@ -135,8 +143,9 @@ DLSchemaTest >> testEntityDeclaration [
 
 { #category : 'tests' }
 DLSchemaTest >> testEntityDeclaredTwiceIsReported [
+	"Entity names are referred to, so they must be unique."
 
-	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (entity: A (key: b)))') equals: #( 6 ) asSet
+	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (entity: A (key: b)))') equals: #( 17 ) asSet
 ]
 
 { #category : 'tests' }
@@ -155,17 +164,43 @@ DLSchemaTest >> testFromStringSignalsAnInvalidSchema [
 DLSchemaTest >> testIssuePrintsItsRule [
 
 	| issue |
-	issue := (DLSchema problemsIn: '(schema: s (root: Missing) (entity: A (key: a)))') first.
+	issue := (DLSchema problemsIn: '(schema: s (root: A) (entity: A (key: a) (value: unknown)))') first.
 	self assert: (issue printString beginsWith: 'Rule 6: ')
 ]
 
 { #category : 'tests' }
+DLSchemaTest >> testIssuesOfTheCheckerComment [
+	"The examples of the class comment of DLSchemaChecker, one per rule."
+
+	self
+		assert: (self issuesOf: self librarySchemaSource replacing: '(key: style)  (value: genre)' with: '(key: style)  (value: genres)')
+		equals: #( 'Rule 6: entity Style has the unknown value type genres' ).
+	self
+		assert: (self issuesOf: self librarySchemaSource replacing: '(type: genre (base: string)' with: '(type: yesNo (base: answer)) (type: genre (base: string)')
+		equals: #( 'Rule 9: type yesNo is based on the declared type answer but only built-in types can be a base' ).
+	self
+		assert: (self issuesOf: self librarySchemaSource replacing: '(choice: SF) (choice: fantaisie)' with: '(choice: SF) (choice: fantaisie) (alias: scifi (for: SciFi))')
+		equals: #( 'Rule 10: alias scifi of type genre stands for ''SciFi'' which is not a valid value of the type' ).
+	self
+		assert: (self issuesOf: self librarySchemaSource replacing: '(contains: Read) (contains: Style) (contains: Price))' with: '(contains: Read) (contains: Style) (contains: Price) (contains: Cost)) (entity: Cost (key: price) (value: number))')
+		equals: #( 'Rule 11: entity Book contains two entities with the key price' ).
+	self
+		assert: (self issuesOf: self sharedAuthorsSchemaSource replacing: '(refers: Author)' with: '(value: string) (refers: Author)')
+		equals: #( 'Rule 17: entity AuthorRef has both a value type and a reference' ).
+	self
+		assert: (self issuesOf: self sharedAuthorsSchemaSource replacing: '(refers: Author)' with: '(refers: Authors)')
+		equals: #( 'Rule 17: entity AuthorRef refers to Authors which has no value' )
+]
+
+{ #category : 'tests' }
 DLSchemaTest >> testIssuesOfTheLibrarySchemaWithATypo [
-	"The issues shown in the class comments of DLSchemaChecker and DLSchemaError."
+	"The issues shown in the class comment of DLSchemaError."
 
 	| issues |
 	issues := DLSchema problemsIn: DLSchema librarySchemaSourceWithTypo.
-	self assert: (issues collect: [ :each | each printString ] as: Array) equals: #( 'Rule 6: entity Serie contains the unknown entity Bok' 'Rule 6: entity Standalone contains the unknown entity Bok' )
+	self
+		assert: (issues collect: [ :each | each printString ] as: Array)
+		equals: #( 'Rule 17: contains ''Bok'' refers to no Entity' 'Rule 17: contains ''Bok'' refers to no Entity' )
 ]
 
 { #category : 'tests' }
@@ -264,8 +299,9 @@ DLSchemaTest >> testRootEntity [
 
 { #category : 'tests' }
 DLSchemaTest >> testRootMustBeDeclared [
+	"The self-description declares Root with (refers: Entity)."
 
-	self assert: (self rulesOfSchema: '(schema: s (root: Missing) (entity: A (key: a)))') equals: #( 6 ) asSet
+	self assert: (self rulesOfSchema: '(schema: s (root: Missing) (entity: A (key: a)))') equals: #( 17 ) asSet
 ]
 
 { #category : 'tests' }

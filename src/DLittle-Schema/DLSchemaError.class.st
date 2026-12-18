@@ -4,7 +4,7 @@ I am signaled when a schema with problems is built with DLSchema class>>fromStri
 For example, `DLSchema fromString:` signals me when the library schema contains `Bok` instead of `Book`. My message lists all the issues:
 
 ```
-Invalid schema: Rule 6: entity Serie contains the unknown entity Bok; Rule 6: entity Standalone contains the unknown entity Bok
+Invalid schema: Rule 17: contains 'Bok' refers to no Entity; Rule 17: contains 'Bok' refers to no Entity
 ```
 
 ## Examples
