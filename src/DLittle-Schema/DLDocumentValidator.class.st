@@ -1,6 +1,28 @@
 "
 I validate a parsed DLittle document against a DLSchema and collect DLSchemaIssues: root (5), values (4), undeclared keys (13, 14), repeated extras (16) occurrences (2) and references (17), in any child order (12).
 
+For example, validating this book against the library schema:
+
+```
+(author: Aldiss / Brian
+	(serie: helliconia
+		(title: L'hiver d'helliconia (read: non) (style: sf) (prise: 1))))
+```
+
+answers three issues. Since a book is open, `prise` is accepted as an extra key, and the mistake shows up as a missing price:
+
+```
+Rule 4: 'non' is not a valid answer for read
+Rule 4: 'sf' is not a valid genre for style
+Rule 2: title has 0 price but expects one
+```
+
+## Examples
+
+```
+DLDocumentValidator exampleMistakes
+```
+
 
 ### How to use it:
   
@@ -51,6 +73,24 @@ Class {
 	#category : 'DLittle-Schema',
 	#package : 'DLittle-Schema'
 }
+
+{ #category : 'examples' }
+DLDocumentValidator class >> exampleMistakes [
+	"Inspect the three problems of a book of the library: non is not an answer, sf is not a genre, and the price is missing since prise is accepted as an extra."
+
+	<example>
+	(self instanceLibrary validate: (DLittleLParser parse: DLSchema libraryDocumentSourceWithMistakes)) inspect
+]
+
+{ #category : 'instances' }
+DLDocumentValidator class >> instanceLibrary [
+	"A validator for the documents of the library example."
+
+	<sampleInstance>
+	^ self new
+		  schema: DLSchema instanceLibrary;
+		  yourself
+]
 
 { #category : 'private' }
 DLDocumentValidator >> addIssue: aString rule: aNumber node: aNode [

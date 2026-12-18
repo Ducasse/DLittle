@@ -1,5 +1,29 @@
 "
 I represent a (type: ...) declaration: a built-in base, optional closed choices and aliases (alias -> canonical value) scoped to me.
+
+For example, the library schema declares:
+
+```
+(type: answer (base: boolean)
+	(alias: yes (for: true)) (alias: no (for: false)))
+```
+
+so that `(read: no)` is valid and stands for `false`. A type with choices restricts its base to a closed set, as `(type: genre (base: string) (choice: SF) (choice: fantaisie))`.
+
+In a document, `read` takes a value of this type, written with an alias or not:
+
+```
+(title: Le printemps d'helliconia (read: no) (style: SF) (price: 1))
+(title: Helliconia, l'ete (read: true) (style: SF) (price: 1))
+```
+
+but `(read: non)` is rejected.
+
+## Examples
+
+```
+DLTypeDeclaration instanceAnswer
+```
 "
 Class {
 	#name : 'DLTypeDeclaration',
@@ -18,6 +42,15 @@ Class {
 DLTypeDeclaration class >> fromNode: aNode [
 
 	^ self new initializeFrom: aNode
+]
+
+{ #category : 'instances' }
+DLTypeDeclaration class >> instanceAnswer [
+	"The type answer of the library example: a boolean that can also be written yes or no."
+
+	<sampleInstance>
+	^ self fromNode: (DLittleLParser parse: '(type: answer (base: boolean)
+		(alias: yes (for: true)) (alias: no (for: false)))')
 ]
 
 { #category : 'testing' }

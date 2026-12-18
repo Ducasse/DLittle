@@ -1,5 +1,19 @@
 "
 I am one problem found while checking a schema or validating a document. rule is the number of the design rule I break; node is the offending DLittle node when known.
+
+For example, when the price of a book of the library is missing, I print as:
+
+```
+Rule 2: title has 0 price but expects one
+```
+
+and my node is the book, `(title: L'hiver d'helliconia ...)`.
+
+## Examples
+
+```
+DLSchemaIssue instanceMissingPrice
+```
 "
 Class {
 	#name : 'DLSchemaIssue',
@@ -12,6 +26,17 @@ Class {
 	#category : 'DLittle-Schema',
 	#package : 'DLittle-Schema'
 }
+
+{ #category : 'instances' }
+DLSchemaIssue class >> instanceMissingPrice [
+	"The issue reported when a book of the library example has no price."
+
+	<sampleInstance>
+	| document book |
+	document := DLittleLParser parse: DLSchema libraryDocumentSourceWithMistakes.
+	book := (document pairAtKey: 'serie') pairAtKey: 'title'.
+	^ self rule: 2 message: 'title has 0 price but expects one' node: book
+]
 
 { #category : 'instance creation' }
 DLSchemaIssue class >> rule: aNumber message: aString node: aNode [

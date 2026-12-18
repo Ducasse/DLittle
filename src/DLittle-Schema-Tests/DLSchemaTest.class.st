@@ -160,6 +160,15 @@ DLSchemaTest >> testIssuePrintsItsRule [
 ]
 
 { #category : 'tests' }
+DLSchemaTest >> testIssuesOfTheLibrarySchemaWithATypo [
+	"The issues shown in the class comments of DLSchemaChecker and DLSchemaError."
+
+	| issues |
+	issues := DLSchema problemsIn: DLSchema librarySchemaSourceWithTypo.
+	self assert: (issues collect: [ :each | each printString ] as: Array) equals: #( 'Rule 6: entity Serie contains the unknown entity Bok' 'Rule 6: entity Standalone contains the unknown entity Bok' )
+]
+
+{ #category : 'tests' }
 DLSchemaTest >> testKeysMayBeSharedAcrossParents [
 
 	self assert: (DLSchema problemsIn: '(schema: s (root: Root)

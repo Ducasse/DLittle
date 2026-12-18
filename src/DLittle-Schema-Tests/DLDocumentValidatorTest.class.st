@@ -67,6 +67,24 @@ DLDocumentValidatorTest >> testChildOrderIsFree [
 ]
 
 { #category : 'tests' }
+DLDocumentValidatorTest >> testDocumentsOfTheClassCommentsAreValid [
+	"The documents shown in the class comments of DLContainment, DLEntityDeclaration and DLTypeDeclaration. The last two are wrapped in an author."
+
+	self assertEmpty: (self schema validateString: '(author: Aldiss / Brian
+	(serie: helliconia
+		(title: Le printemps d''helliconia (read: no) (style: SF) (price: 1)))
+	(books: individual
+		(title: L''instant de l''eclipse (read: no) (style: fantaisie) (price: 1))))').
+	self assertEmpty: (self schema validateString: '(author: Aldiss / Brian (serie: helliconia
+	(title: Le printemps d''helliconia (read: no) (style: SF) (price: 1))
+	(title: L''hiver d''helliconia (read: yes) (style: SF) (price: 1)
+		(note: signed copy))))').
+	self assertEmpty: (self schema validateString: '(author: Aldiss / Brian (serie: helliconia
+	(title: Le printemps d''helliconia (read: no) (style: SF) (price: 1))
+	(title: Helliconia, l''ete (read: true) (style: SF) (price: 1))))')
+]
+
+{ #category : 'tests' }
 DLDocumentValidatorTest >> testErrorsInSeveralBooksAreAllReported [
 
 	| issues |
@@ -128,6 +146,15 @@ DLDocumentValidatorTest >> testIssueKnowsItsNode [
 	issues := self schema validateString: '(author: Aldiss (sere: helliconia))'.
 	self assert: issues size equals: 1.
 	self assert: issues first node key equals: 'sere'
+]
+
+{ #category : 'tests' }
+DLDocumentValidatorTest >> testIssuesOfTheBookWithMistakes [
+	"The issues shown in the class comments of DLDocumentValidator and DLDocumentError."
+
+	| issues |
+	issues := self schema validateString: DLSchema libraryDocumentSourceWithMistakes.
+	self assert: (issues collect: [ :each | each printString ] as: Array) equals: #( 'Rule 4: ''non'' is not a valid answer for read' 'Rule 4: ''sf'' is not a valid genre for style' 'Rule 2: title has 0 price but expects one' )
 ]
 
 { #category : 'tests' }

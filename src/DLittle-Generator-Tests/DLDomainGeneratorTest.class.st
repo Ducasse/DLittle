@@ -43,6 +43,19 @@ DLDomainGeneratorTest >> namedAuthorSchemaSource [
 		(entity: Name (key: name) (value: string)))'
 ]
 
+{ #category : 'tests - import' }
+DLDomainGeneratorTest >> testBookOfTheImporterComment [
+	"The book shown in the class comment of DLImporter."
+
+	| book |
+	book := (self import: '(author: A (books: b (title: Dune (read: no) (style: SF) (price: 8))))' withSchema: self librarySchemaSource) books titles first.
+	self assert: book class name equals: #LibBook.
+	self assert: book title equals: 'Dune'.
+	self deny: book read.
+	self assert: book style equals: 'SF'.
+	self assert: book price equals: 8
+]
+
 { #category : 'tests - problems' }
 DLDomainGeneratorTest >> testClassOfAnotherPackageIsNotReplaced [
 

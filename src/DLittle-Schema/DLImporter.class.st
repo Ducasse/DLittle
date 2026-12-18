@@ -1,6 +1,14 @@
 "
 I turn a DLittle document into domain objects. I am abstract: `DLDomainGenerator` generates my subclasses, one per schema, with one import method per domain class. My key message is `importString:`.
 
+For example, with the generated importer of the library schema, the book:
+
+```
+(title: Dune (read: no) (style: SF) (price: 8))
+```
+
+becomes an instance of the generated class `LibBook`, whose `title` is the string `'Dune'`, `read` the boolean `false`, `style` the string `'SF'` and `price` the number `8`.
+
 ## Design Rationale
 
 - A document is validated before anything is built, so the import methods do not check anything. A wrong document signals a `DLDocumentError` that holds all the problems.

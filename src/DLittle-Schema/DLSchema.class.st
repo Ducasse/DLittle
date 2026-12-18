@@ -2,6 +2,43 @@
 I am a DLittle schema: a root entity name plus entity and type declarations, built from a (schema: ...) node.
 My class side holds the self-description of schemas (metaSource) and the built-in types.
 
+For example, the library schema says that a document starts with an author, who has series and standalone books:
+
+```
+(schema: library
+	(root: Author)
+	(entity: Author (key: author) (value: string)
+		(contains: Serie (occurs: zeroOrMore))
+		(contains: Standalone (occurs: optional)))
+	(entity: Serie (key: serie) (value: string)
+		(contains: Book (occurs: oneOrMore)))
+	...
+	(type: answer (base: boolean)
+		(alias: yes (for: true)) (alias: no (for: false))))
+```
+
+The complete schema is `DLSchema librarySchemaSource`.
+
+This document follows the library schema:
+
+```
+(author: Aldiss / Brian
+	(serie: helliconia
+		(title: Le printemps d'helliconia (read: no) (style: SF) (price: 1))
+		(title: Helliconia, l'ete (read: no) (style: SF) (price: 1))
+		(title: L'hiver d'helliconia (read: no) (style: SF) (price: 1)))
+	(books: individual
+		(title: L'instant de l'eclipse (read: no) (style: fantaisie) (price: 1))))
+```
+
+It is `DLSchema libraryDocumentSource`.
+
+## Examples
+
+```
+DLSchema exampleLibrary
+```
+
 ```
 (DLSchema fromString: aSchemaString) validateString: aDocumentString
 ```
@@ -115,7 +152,7 @@ DLSchema class >> exampleLibrary [
 	"Inspect the issues of the library document: an empty collection since it is valid."
 
 	<example>
-	(self librarySchema validate: self libraryDocument) inspect
+	(self instanceLibrary validate: self libraryDocument) inspect
 ]
 
 { #category : 'instance creation' }
@@ -135,6 +172,14 @@ DLSchema class >> fromNode: aNode [
 DLSchema class >> fromString: aString [
 
 	^ self fromNode: (DLittleLParser new parse: aString)
+]
+
+{ #category : 'instances' }
+DLSchema class >> instanceLibrary [
+	"The schema of the library example."
+
+	<sampleInstance>
+	^ self fromString: self librarySchemaSource
 ]
 
 { #category : 'built-in types' }
@@ -167,10 +212,13 @@ DLSchema class >> libraryDocumentSource [
 			(title: L''instant de l''eclipse (read: no) (style: fantaisie) (price: 1))))'
 ]
 
-{ #category : 'examples' }
-DLSchema class >> librarySchema [
+{ #category : 'private - demo' }
+DLSchema class >> libraryDocumentSourceWithMistakes [
+	"A book of the library example with three mistakes: non, sf and prise."
 
-	^ self fromString: self librarySchemaSource
+	^ '(author: Aldiss / Brian
+		(serie: helliconia
+			(title: L''hiver d''helliconia (read: non) (style: sf) (prise: 1))))'
 ]
 
 { #category : 'examples' }
@@ -196,6 +244,13 @@ DLSchema class >> librarySchemaSource [
 			(alias: yes (for: true)) (alias: no (for: false)))
 		(type: genre (base: string)
 			(choice: SF) (choice: fantaisie)))'
+]
+
+{ #category : 'private - demo' }
+DLSchema class >> librarySchemaSourceWithTypo [
+	"The schema of the library example, where Serie contains Bok instead of Book."
+
+	^ self librarySchemaSource copyReplaceAll: '(contains: Book (occurs: oneOrMore)))' with: '(contains: Bok (occurs: oneOrMore)))'
 ]
 
 { #category : 'meta-schema' }

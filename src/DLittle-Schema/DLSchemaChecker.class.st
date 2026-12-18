@@ -1,5 +1,24 @@
 "
 I check the rules of a schema that its self-description cannot express: references resolve (6), bases are built-in (9), choices and aliases are consistent (10), contained keys are unique (11), an entity has either a value type or a reference, to an entity with a value (17).
+
+For example, in the library schema, the self-description accepts:
+
+```
+(entity: Serie (key: serie) (value: string)
+	(contains: Bok (occurs: oneOrMore)))
+```
+
+since `Bok` is a valid name. I report that no entity has this name:
+
+```
+Rule 6: entity Serie contains the unknown entity Bok
+```
+
+## Examples
+
+```
+DLSchemaChecker exampleTypo
+```
 "
 Class {
 	#name : 'DLSchemaChecker',
@@ -11,6 +30,21 @@ Class {
 	#category : 'DLittle-Schema',
 	#package : 'DLittle-Schema'
 }
+
+{ #category : 'examples' }
+DLSchemaChecker class >> exampleTypo [
+	"Inspect the problem of the library schema when Serie contains Bok: no entity has this name. The self-description cannot detect it, since Bok is a valid name."
+
+	<example>
+	(self instanceDefault check: (DLSchema buildFrom: (DLittleLParser parse: DLSchema librarySchemaSourceWithTypo))) inspect
+]
+
+{ #category : 'instances' }
+DLSchemaChecker class >> instanceDefault [
+
+	<sampleInstance>
+	^ self new
+]
 
 { #category : 'private' }
 DLSchemaChecker >> addIssue: aString rule: aNumber [

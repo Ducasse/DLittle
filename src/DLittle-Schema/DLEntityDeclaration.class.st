@@ -1,5 +1,30 @@
 "
 I represent an (entity: ...) declaration: the key that introduces me in data, the type of my value or the entity my value refers to (both nil when I have no value), whether I accept undeclared keys, and the entities I contain.
+
+For example, this declaration of the library schema:
+
+```
+(entity: Book (key: title) (value: string)
+	(open: true)
+	(contains: Read) (contains: Style) (contains: Price))
+```
+
+says that a node with the key `title` is a book, such as `(title: Dune (read: no) (style: SF) (price: 1))`. Its value is a string, it has exactly one read, style and price, and it accepts other keys.
+
+In a document, the books are the nodes with the key `title`. The second book has an extra key, `note`, which it accepts because it is open:
+
+```
+(serie: helliconia
+	(title: Le printemps d'helliconia (read: no) (style: SF) (price: 1))
+	(title: L'hiver d'helliconia (read: yes) (style: SF) (price: 1)
+		(note: signed copy)))
+```
+
+## Examples
+
+```
+DLEntityDeclaration instanceBook
+```
 "
 Class {
 	#name : 'DLEntityDeclaration',
@@ -20,6 +45,16 @@ Class {
 DLEntityDeclaration class >> fromNode: aNode [
 
 	^ self new initializeFrom: aNode
+]
+
+{ #category : 'instances' }
+DLEntityDeclaration class >> instanceBook [
+	"The entity Book of the library example."
+
+	<sampleInstance>
+	^ self fromNode: (DLittleLParser parse: '(entity: Book (key: title) (value: string)
+		(open: true)
+		(contains: Read) (contains: Style) (contains: Price))')
 ]
 
 { #category : 'accessing' }
