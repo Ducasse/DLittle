@@ -1,5 +1,7 @@
 "
-I validate a parsed DLittle document against a DLSchema and collect DLSchemaIssues: root (5), values (4), undeclared keys (13, 14), repeated extras (16) occurrences (2) and references (17), in any child order (12).
+I check that a parsed DLittle document follows a `DLSchema`. My key message is `validate:`, which answers all the problems as `DLSchemaIssue` instances, and an empty collection when the document is valid.
+
+I report a wrong root (rule 5), wrong values (rule 4), undeclared keys (rule 13), extra keys that are repeated in an open entity (rule 16), wrong numbers of occurrences (rule 2) and wrong references (rule 17).
 
 For example, validating this book against the library schema:
 
@@ -23,43 +25,24 @@ Rule 2: title has 0 price but expects one
 DLDocumentValidator exampleMistakes
 ```
 
+## Design Rationale
 
-### How to use it:
-  
-```
-schema := DLSchema fromString: aSchemaString.   ""signals DLSchemaError if the schema has problems""
-  schema validateString: aDocumentString.          ""answers the problems, empty when the document is valid""
-  DLSchema problemsIn: aSchemaString.              ""the problems of a schema, without signalling""
-  Each problem is a DLSchemaIssue that prints as Rule 13: ""sere"" is not declared in Author and also gives you the
-  offending node.
-```
+- I do not stop at the first problem, so that the author of a document can fix them all at once. Only a wrong root stops me, because nothing below it can be interpreted.
+- Children may come in any order (rule 12): I only count them.
+- An entity declared without `value:` and `refers:` has no value, so I reject a node that gives it one.
+- I accept the undeclared keys of an open entity without checking what they contain (rule 14). `DLImporter` subclasses keep them in the `properties` of the domain object (rule 15).
+- A schema is a DLittle document too, so I also validate schemas, against their self-description (`DLSchema class>>metaSource`). `DLSchemaChecker` checks only what the self-description cannot express, and only once I have found no problem.
 
-### How a schema is checked
+## Usage
 
-first it is validated as an ordinary document against the self-description (DLSchema
-  metaSource). That covers rules 2, 5 and 8, the open value being a boolean, and occurs being one of the four words. Then
-  DLSchemaChecker applies the rules the self-description can't express: 6, 9, 10, 11 and 17. The self-description validates
-  against itself, and there is a test for that.
+`DLSchema>>validate:` creates me, gives me the schema with `schema:` and sends me `validate:`. Clients use `DLSchema>>validate:` or `DLSchema>>validateString:` rather than me. `DLImporter>>import:` does so before it builds any object.
 
-Collaborating Classes:
+An instance can validate several documents, one after the other. It should not be shared between processes, since it holds the issues of the current document.
 
-- DLSchema: the entry point, built-in types and self-description.
-- DLEntityDeclaration, DLContainment and DLTypeDeclaration: one class per kind of declaration.
-- DLSchemaChecker: the checks on a schema.
-- DLDocumentValidator: the checks on a data document.
-- DLSchemaIssue and DLSchemaError.
+## Implementation Notes
 
-Decisions I made that the design didn't cover:
-- If a schema's structure is wrong, only the structural problems are reported. For example, a type with no base: hides an unknown contains: until the base is fixed.
-- An entity with no (value: …) and no (refers: …) rejects data nodes that have a value.
-- number means an optional minus sign and digits, with an optional decimal part (1, -3, 1.5). name is an identifier
-    that may contain - and _.
-- Declaring the same entity or type twice is reported under rule 6, and redefining a built-in type under rule 4.
-- Storing extras in properties (rule 15) isn't implemented. It belongs to converting documents to Pharo objects, which we postponed. The validator only accepts extras in open entities and rejects repeated ones (rules 14 and 16).
-
-
-
-
+- References are checked once all the nodes are visited, because a reference may come before its definition.
+- The values of an entity that others refer to must be unique, even when no node of the document refers to the repeated one. Values are compared as strings: `1` and `1.0` differ.
 "
 Class {
 	#name : 'DLDocumentValidator',
