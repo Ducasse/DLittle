@@ -39,7 +39,6 @@ An instance can parse several documents, one after the other. It should not be s
 
 - A node without value has `nil` as value, whether it is a flag or has children. `DLList>>isFlag` distinguishes the two.
 - Errors do not give the position of the mistake.
-- `parseMultiple:` raises an error when spaces follow the last node.
 "
 Class {
 	#name : 'DLittleLParser',
@@ -104,14 +103,18 @@ DLittleLParser >> parse: aString [
 ]
 
 { #category : 'parsing' }
-DLittleLParser >> parseMultiple: aString [ 
+DLittleLParser >> parseMultiple: aString [
+	"Answer the nodes of aString, none when it is empty or has only spaces."
+
 	| result |
 	result := OrderedCollection new.
 	l := DLittleLexer new.
 	l on: aString.
-	[ l isAtEnd ] whileFalse: [ result add: self scanPair ].
+	l eatWhitespace.
+	[ l isAtEnd ] whileFalse: [
+			result add: self scanPair.
+			l eatWhitespace ].
 	^ result
-		
 ]
 
 { #category : 'parsing' }

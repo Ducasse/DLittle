@@ -174,6 +174,20 @@ DLittleLParserTest >> testParseMultipleEmptyString [
 	self assert: pair size equals: 0.
 ]
 
+{ #category : 'tests' }
+DLittleLParserTest >> testParseMultipleFollowedBySpaces [
+
+	| nodes |
+	nodes := DLittleLParser new parseMultiple: '(a: b) (c: d) ' , String lf.
+	self assert: (nodes collect: [ :each | each key ] as: Array) equals: #( 'a' 'c' )
+]
+
+{ #category : 'tests' }
+DLittleLParserTest >> testParseMultipleOnlySpaces [
+
+	self assertEmpty: (DLittleLParser new parseMultiple: ' ' , String lf)
+]
+
 { #category : 'tests - multiple' }
 DLittleLParserTest >> testParseMultipleSimplePair [
 	| p pair |
@@ -188,6 +202,12 @@ DLittleLParserTest >> testParseMultipleSimplePair [
 	self assert: pair second key equals: 'price'.
 	self assert: pair second value equals: '4'.
 	self assert: pair second printString equals: '(price : 4)'
+]
+
+{ #category : 'tests - errors' }
+DLittleLParserTest >> testParseMultipleTextAfterTheLastNodeRaisesError [
+
+	self should: [ DLittleLParser new parseMultiple: '(a: b) c' ] raise: Error
 ]
 
 { #category : 'tests - errors' }
