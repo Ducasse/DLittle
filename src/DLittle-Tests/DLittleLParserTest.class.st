@@ -251,7 +251,7 @@ DLittleLParserTest >> testParseSimplePairWithoutValue [
 	pair := p parse: '(read: (details: none))'.
 	self assert: pair key equals: 'read'.
 	self assert: pair value equals: nil.
-	self assert: pair printString equals: '(read : nil (details : none))'
+	self assert: pair printString equals: '(read : (details : none))'
 ]
 
 { #category : 'tests' }
@@ -268,12 +268,39 @@ DLittleLParserTest >> testParseTextAfterNodeRaisesError [
 	self assert: (self parseErrorOf: '(a: b) zzz') equals: 'Unexpected zzz after the end of a'
 ]
 
+{ #category : 'tests - printing' }
+DLittleLParserTest >> testPrintedEscapeCharacterIsParsedBack [
+
+	| node |
+	node := DLittleLParser parse: '(path: C\\temp)'.
+	self assert: node value equals: 'C\temp'.
+	self assert: (DLittleLParser parse: node printString) value equals: 'C\temp'
+]
+
 { #category : 'tests - flags' }
 DLittleLParserTest >> testPrintedFlagIsParsedBack [
 
 	| source |
 	source := '(title : The Talisman (signed) (price : 10))'.
 	self assert: (DLittleLParser parse: source) printString equals: source
+]
+
+{ #category : 'tests - printing' }
+DLittleLParserTest >> testPrintedNodeWithoutValueIsParsedBack [
+
+	| node |
+	node := DLittleLParser parse: '(authors: (author: King))'.
+	self assert: (DLittleLParser parse: node printString) value isNil.
+	self assert: (DLittleLParser parse: node prettyPrintString) value isNil
+]
+
+{ #category : 'tests - printing' }
+DLittleLParserTest >> testPrintedSeparatorsAreParsedBack [
+
+	| node |
+	node := DLittleLParser parse: '(title \(fr\): Dune \(1965\) \: a book)'.
+	self assert: (DLittleLParser parse: node printString) key equals: 'title (fr)'.
+	self assert: (DLittleLParser parse: node printString) value equals: 'Dune (1965) : a book'
 ]
 
 { #category : 'tests  skipped value' }
@@ -283,7 +310,7 @@ DLittleLParserTest >> testSkippingTopLevelValue [
 	pair := p parse: '(read: (details : none ) (zork : 4))'.
 	self assert: pair key equals: 'read'.
 	self assert: pair value equals: nil.
-	self assert: pair printString equals: '(read : nil (details : none) (zork : 4))'
+	self assert: pair printString equals: '(read : (details : none) (zork : 4))'
 ]
 
 { #category : 'tests  skipped value' }
@@ -293,5 +320,5 @@ DLittleLParserTest >> testSkippingTopLevelValue2 [
 	pair := p parse: '(mother :  (son : ( details : none ) (zork : 4)))'.
 	self assert: pair key equals: 'mother'.
 	self assert: pair value equals: nil.
-	self assert: pair printString equals: '(mother : nil (son : nil (details : none) (zork : 4)))'
+	self assert: pair printString equals: '(mother : (son : (details : none) (zork : 4)))'
 ]

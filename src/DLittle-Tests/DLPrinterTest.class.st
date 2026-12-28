@@ -6,6 +6,12 @@ Class {
 }
 
 { #category : 'tests' }
+DLPrinterTest >> testPrinterEscapesSeparators [
+
+	self assert: (DLPrinter new print: (DLList key: 'title' value: 'Dune (1965)')) equals: '(title : Dune \(1965\))'
+]
+
+{ #category : 'tests' }
 DLPrinterTest >> testPrinterFlag [
 
 	| list |
@@ -27,6 +33,15 @@ DLPrinterTest >> testPrinterMorePair [
 	(serie : Wargames
 		(title : JolyJumper))
 	(serie : Foobar))'		
+]
+
+{ #category : 'tests' }
+DLPrinterTest >> testPrinterNodeWithoutValue [
+
+	| list |
+	list := DLList key: 'authors' value: nil.
+	list addPairToRest: (DLList key: 'author' value: 'King').
+	self assert: (DLPrinter new print: list) equals: '(authors :' , String cr , String tab , '(author : King))'
 ]
 
 { #category : 'tests' }

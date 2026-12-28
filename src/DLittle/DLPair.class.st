@@ -54,30 +54,33 @@ DLPair >> key: aKey value: aValue [
 
 { #category : 'printing' }
 DLPair >> printBodyOn: aStream [
+	"Nothing follows the colon when there is no value: the children of a list come next."
 
-	aStream << key asString.
-	aStream << ' : '.
-	aStream << value asString.
+	self printKeyOn: aStream.
+	aStream << ' :'.
+	value ifNotNil: [ aStream << ' ' << (DLittleLexer new escaped: value asString) ]
+]
 
+{ #category : 'printing' }
+DLPair >> printKeyOn: aStream [
 
+	aStream << (DLittleLexer new escaped: key asString)
 ]
 
 { #category : 'printing' }
 DLPair >> printOn: aStream [
 
 	aStream << '('.
-	self printBodyOn: aStream.
+	value
+		ifNil: [ self printKeyOn: aStream ]
+		ifNotNil: [ self printBodyOn: aStream ].
 	aStream << ')'
-
 ]
 
 { #category : 'printing' }
 DLPair >> printPrettyOn: aStream [
 
-	aStream << '('.
-	self printBodyOn: aStream.
-	aStream << ')'
-
+	self printOn: aStream
 ]
 
 { #category : 'accessing' }

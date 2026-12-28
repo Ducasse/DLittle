@@ -32,10 +32,7 @@ DLPrinter >> initialize [
 { #category : 'visiting' }
 DLPrinter >> pairBody: aPair [
 
-	stream 
-		<< aPair key asString
-		<< ' : ' 
-		<< aPair value asString
+	aPair printBodyOn: stream
 ]
 
 { #category : 'public' }
@@ -62,7 +59,7 @@ DLPrinter >> visitList: aList [
 	self increaseTab.
 	stream nextPut: $(.
 	aList isFlag
-		ifTrue: [ stream << aList key asString ]
+		ifTrue: [ aList printHeadOn: stream ]
 		ifFalse: [ super visitList: aList ].
 	stream nextPut: $).
 	self decreaseTab
@@ -71,9 +68,7 @@ DLPrinter >> visitList: aList [
 { #category : 'visiting' }
 DLPrinter >> visitPair: aPair [
 
-	stream << '('.
-	self pairBody: aPair.
-	stream << ')'
+	aPair printOn: stream
 ]
 
 { #category : 'visiting' }

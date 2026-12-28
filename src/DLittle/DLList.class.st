@@ -118,7 +118,7 @@ DLList >> prettyPrintString [
 DLList >> printHeadOn: aStream [
 
 	self isFlag
-		ifTrue: [ aStream << self key asString ]
+		ifTrue: [ head printKeyOn: aStream ]
 		ifFalse: [ head printBodyOn: aStream ]
 ]
 

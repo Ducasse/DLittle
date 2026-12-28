@@ -112,6 +112,16 @@ DLittleLexer >> escape [
 	^ escape
 ]
 
+{ #category : 'escaping' }
+DLittleLexer >> escaped: aString [
+	"Answer aString as it must be written in a document so that I read it back."
+
+	^ String streamContents: [ :str |
+		  aString do: [ :each |
+			  ((sep includes: each) or: [ escape includes: each ]) ifTrue: [ str nextPut: escape first ].
+			  str nextPut: each ] ]
+]
+
 { #category : 'initialization' }
 DLittleLexer >> initialize [ 
 	white := self defaultWhitespaces. 
