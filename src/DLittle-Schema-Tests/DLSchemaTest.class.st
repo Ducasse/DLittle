@@ -120,6 +120,14 @@ DLSchemaTest >> testDeclaredTypeCanBeUsedAsValue [
 			isEmpty
 ]
 
+{ #category : 'tests - several problems' }
+DLSchemaTest >> testDocumentThatIsNotASchemaHasOneProblem [
+
+	self
+		assert: ((DLSchema problemsIn: '(library: s (entity: A (key: a) (value: zed)))') collect: [ :each | each rule ] as: Array)
+		equals: #( 5 )
+]
+
 { #category : 'tests - references' }
 DLSchemaTest >> testEntityCannotHaveBothAValueTypeAndAReference [
 
@@ -158,6 +166,29 @@ DLSchemaTest >> testEntityIsClosedByDefault [
 DLSchemaTest >> testFromStringSignalsAnInvalidSchema [
 
 	self should: [ DLSchema fromString: '(schema: s (root: Missing) (entity: A (key: a)))' ] raise: DLSchemaError
+]
+
+{ #category : 'tests - several problems' }
+DLSchemaTest >> testIncompleteDeclarationsAreReportedOnce [
+	"An entity and a type without name, a choice without value and an alias without target."
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A)
+		(entity: A (key: a) (contains: B) (contains: C))
+		(entity: B) (entity: C (key))
+		(entity: (key: d) (value: zed))
+		(type: (base: zed)) (type: (base: zed))
+		(type: t (base: number) (choice) (alias: x) (alias: (for: 1))))')
+		equals: #( 2 4 ) asSet
+]
+
+{ #category : 'tests - several problems' }
+DLSchemaTest >> testInvalidNamesAreReportedOnce [
+	"They are not names, so it is useless to add that nothing has these names."
+
+	self
+		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (value: 1abc)) (entity: B (key: b) (refers: 2abc)) (type: t (base: 3abc)))')
+		equals: #( 4 ) asSet
 ]
 
 { #category : 'tests' }
@@ -311,6 +342,16 @@ DLSchemaTest >> testSchemaMustHaveARoot [
 	self assert: (self rulesOfSchema: '(schema: s (entity: A (key: a)))') equals: #( 2 ) asSet
 ]
 
+{ #category : 'tests - several problems' }
+DLSchemaTest >> testStructuralErrorDoesNotHideTheOthers [
+
+	| issues |
+	issues := DLSchema problemsIn: '(schema: s (root: A) (entity: A (key: a) (value: zed)) (type: t))'.
+	self
+		assert: (issues collect: [ :each | each printString ] as: Array)
+		equals: #( 'Rule 2: type has 0 base but expects one' 'Rule 6: entity A has the unknown value type zed' )
+]
+
 { #category : 'tests' }
 DLSchemaTest >> testTypeAcceptsOnlyOneBase [
 
@@ -341,6 +382,18 @@ DLSchemaTest >> testTypeRequiresABase [
 DLSchemaTest >> testUndeclaredSchemaKeyIsReported [
 
 	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (foo: bar))') equals: #( 13 ) asSet
+]
+
+{ #category : 'tests - several problems' }
+DLSchemaTest >> testUnknownContainedEntityDoesNotHideTheOthers [
+
+	| issues |
+	issues := self issuesOf: DLSchema librarySchemaSourceWithTypo replacing: '(value: genre)' with: '(value: genres)'.
+	self
+		assert: issues
+		equals: #( 'Rule 17: contains ''Bok'' in entity ''Serie'' refers to no Entity'
+			   'Rule 17: contains ''Bok'' in entity ''Standalone'' refers to no Entity'
+			   'Rule 6: entity Style has the unknown value type genres' )
 ]
 
 { #category : 'tests' }

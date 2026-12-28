@@ -1,5 +1,5 @@
 "
-I check the rules of a schema that its self-description cannot express. The self-description declares `root:` and `contains:` with `(refers: Entity)`, so the generic validator already reports a contained entity that is not declared (`Rule 17: contains 'Bok' in entity 'Serie' refers to no Entity`) and an entity declared twice. What remains for me are names of types, which are not all nodes of the schema (built-in types), and rules about values. `DLSchema class>>problemsInNode:` uses me once the schema is valid against its self-description.
+I check the rules of a schema that its self-description cannot express. The self-description declares `root:` and `contains:` with `(refers: Entity)`, so the generic validator already reports a contained entity that is not declared (`Rule 17: contains 'Bok' in entity 'Serie' refers to no Entity`) and an entity declared twice. What remains for me are names of types, which are not all nodes of the schema (built-in types), and rules about values. `DLSchema class>>problemsInNode:` adds my issues to those of the self-description, so that all of them are reported together. The structure of the schema may therefore be wrong: I skip what is missing, unknown to `contains:` or not a name, since it is already reported.
 
 Each example below changes the library schema (`DLSchema librarySchemaSource`), or the schema with references of `DLSchemaTestCase>>sharedAuthorsSchemaSource`, and shows what I report.
 
@@ -129,8 +129,8 @@ DLSchemaChecker >> addIssue: aString rule: aNumber [
 
 { #category : 'checking' }
 DLSchemaChecker >> check: aSchema [
-	"Answer the issues of aSchema, whose structure is already valid against the meta-schema.
-	The meta-schema already checks that root and contains name declared entities and that entity names are unique."
+	"Answer the issues of aSchema that the meta-schema cannot find.
+	The structure of aSchema may be wrong: I skip what is missing or is not a name, since the meta-schema reports it."
 
 	schema := aSchema.
 	issues := OrderedCollection new.
@@ -142,33 +142,50 @@ DLSchemaChecker >> check: aSchema [
 ]
 
 { #category : 'checking' }
+DLSchemaChecker >> checkBaseOf: aType [
+
+	(schema typeNamed: aType base)
+		ifNil: [ self addIssue: 'type ' , aType name , ' has the unknown base ' , aType base rule: 6 ]
+		ifNotNil: [
+				self
+					addIssue: 'type ' , aType name , ' is based on the declared type ' , aType base , ' but only built-in types can be a base'
+					rule: 9 ]
+]
+
+{ #category : 'checking' }
+DLSchemaChecker >> checkContainedKeysOf: anEntity [
+
+	| keys |
+	keys := Set new.
+	anEntity containments do: [ :each |
+		(schema entityNamed: each entityName) ifNotNil: [ :contained |
+			contained key ifNotNil: [ :key |
+				(keys includes: key)
+					ifTrue: [ self addIssue: 'entity ' , anEntity name , ' contains two entities with the key ' , key rule: 11 ]
+					ifFalse: [ keys add: key ] ] ] ]
+]
+
+{ #category : 'checking' }
 DLSchemaChecker >> checkDeclarationNames [
 
-	self reportDuplicates: (schema types collect: [ :each | each name ]) kind: 'type'.
-	schema types do: [ :each |
+	self reportDuplicates: (self namedTypes collect: [ :each | each name ]) kind: 'type'.
+	self namedTypes do: [ :each |
 		(schema isBuiltinType: each name) ifTrue: [ self addIssue: 'type ' , each name , ' redefines a built-in type' rule: 4 ] ]
 ]
 
 { #category : 'checking' }
 DLSchemaChecker >> checkEntities [
 
-	schema entities do: [ :each | self checkEntity: each ]
+	schema entities do: [ :each | each name ifNotNil: [ self checkEntity: each ] ]
 ]
 
 { #category : 'checking' }
 DLSchemaChecker >> checkEntity: anEntity [
 
-	| keys |
-	(anEntity hasValueType and: [ (schema hasType: anEntity valueType) not ]) ifTrue: [
+	((self isName: anEntity valueType) and: [ (schema hasType: anEntity valueType) not ]) ifTrue: [
 		self addIssue: 'entity ' , anEntity name , ' has the unknown value type ' , anEntity valueType rule: 6 ].
 	anEntity isReference ifTrue: [ self checkReferenceOf: anEntity ].
-	keys := Set new.
-	anEntity containments do: [ :each |
-		| contained |
-		contained := schema entityNamed: each entityName.
-		(keys includes: contained key)
-			ifTrue: [ self addIssue: 'entity ' , anEntity name , ' contains two entities with the key ' , contained key rule: 11 ]
-			ifFalse: [ keys add: contained key ] ]
+	self checkContainedKeysOf: anEntity
 ]
 
 { #category : 'checking' }
@@ -176,6 +193,7 @@ DLSchemaChecker >> checkReferenceOf: anEntity [
 
 	anEntity hasValueType ifTrue: [
 		self addIssue: 'entity ' , anEntity name , ' has both a value type and a reference' rule: 17 ].
+	(self isName: anEntity referredEntityName) ifFalse: [ ^ self ].
 	(schema entityNamed: anEntity referredEntityName)
 		ifNil: [ self addIssue: 'entity ' , anEntity name , ' refers to the unknown entity ' , anEntity referredEntityName rule: 6 ]
 		ifNotNil: [ :referred |
@@ -186,18 +204,25 @@ DLSchemaChecker >> checkReferenceOf: anEntity [
 { #category : 'checking' }
 DLSchemaChecker >> checkType: aType [
 
-	(schema isBuiltinType: aType base) ifFalse: [
-			(schema typeNamed: aType base)
-				ifNil: [ self addIssue: 'type ' , aType name , ' has the unknown base ' , aType base rule: 6 ]
-				ifNotNil: [
-						self
-							addIssue: 'type ' , aType name , ' is based on the declared type ' , aType base , ' but only built-in types can be a base'
-							rule: 9 ].
-			^ self ].
-	aType choices do: [ :each |
+	(self isName: aType base) ifFalse: [ ^ self ].
+	(schema isBuiltinType: aType base)
+		ifTrue: [ self checkValuesOf: aType ]
+		ifFalse: [ self checkBaseOf: aType ]
+]
+
+{ #category : 'checking' }
+DLSchemaChecker >> checkTypes [
+
+	self namedTypes do: [ :each | self checkType: each ]
+]
+
+{ #category : 'checking' }
+DLSchemaChecker >> checkValuesOf: aType [
+
+	aType choices reject: [ :each | each isNil ] thenDo: [ :each |
 			(DLSchema isValue: each validForBuiltin: aType base) ifFalse: [
 				self addIssue: 'choice ' , each , ' of type ' , aType name , ' is not a valid ' , aType base rule: 10 ] ].
-	aType aliases do: [ :each |
+	aType aliases reject: [ :each | each key isNil or: [ each value isNil ] ] thenDo: [ :each |
 			(aType acceptsCanonical: each value) ifFalse: [
 					self
 						addIssue: 'alias ' , each key , ' of type ' , aType name , ' stands for ' , each value printString
@@ -205,10 +230,17 @@ DLSchemaChecker >> checkType: aType [
 						rule: 10 ] ]
 ]
 
-{ #category : 'checking' }
-DLSchemaChecker >> checkTypes [
+{ #category : 'private' }
+DLSchemaChecker >> isName: aString [
+	"Answer false for nil too."
 
-	schema types do: [ :each | self checkType: each ]
+	^ DLSchema isValue: aString validForBuiltin: 'name'
+]
+
+{ #category : 'private' }
+DLSchemaChecker >> namedTypes [
+
+	^ schema types select: [ :each | each name isNotNil ]
 ]
 
 { #category : 'private' }

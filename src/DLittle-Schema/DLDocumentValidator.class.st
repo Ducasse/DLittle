@@ -31,7 +31,7 @@ DLDocumentValidator exampleMistakes
 - Children may come in any order (rule 12): I only count them.
 - An entity declared without `value:` and `refers:` has no value, so I reject a node that gives it one.
 - I accept the undeclared keys of an open entity without checking what they contain (rule 14). `DLImporter` subclasses keep them in the `properties` of the domain object (rule 15).
-- A schema is a DLittle document too, so I also validate schemas, against their self-description (`DLSchema class>>metaSource`). `DLSchemaChecker` checks only what the self-description cannot express, and only once I have found no problem.
+- A schema is a DLittle document too, so I also validate schemas, against their self-description (`DLSchema class>>metaSource`). `DLSchemaChecker` checks only what the self-description cannot express, and its issues are added to mine.
 
 ## Usage
 

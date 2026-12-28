@@ -355,12 +355,14 @@ DLSchema class >> problemsIn: aString [
 
 { #category : 'checking' }
 DLSchema class >> problemsInNode: aNode [
-	"Answer the issues of a schema: first its structure against the meta-schema, then the rules the meta-schema cannot express."
+	"Answer all the issues of a schema: first its structure against the meta-schema, then the rules the meta-schema cannot express.
+	When aNode is not a schema at all, its content means nothing and only this is reported."
 
-	| issues |
-	issues := self meta validate: aNode.
-	issues ifNotEmpty: [ ^ issues ].
-	^ DLSchemaChecker new check: (self buildFrom: aNode)
+	| meta issues |
+	meta := self meta.
+	issues := meta validate: aNode.
+	aNode key = meta rootEntity key ifFalse: [ ^ issues ].
+	^ issues , (DLSchemaChecker new check: (self buildFrom: aNode))
 ]
 
 { #category : 'accessing' }
