@@ -1,26 +1,30 @@
 "
-I am a copy of class BaselineOfClassParser. This comment is copied from there, and might not be entirely accurate
+I describe how to load DLittle, a little language to describe data: its packages, their dependencies and the groups that can be loaded. DLittle depends on no other project.
 
-Please comment me using the following template inspired by Class Responsibility Collaborator (CRC) design:
+| Group | Contents |
+| --- | --- |
+| `Core` | the parser and the tree |
+| `Schema` | `Core`, schemas, validation and the importer superclass |
+| `Generator` | `Schema` and the generator of domain classes |
+| `Tests` | all the tests, and the packages they need |
 
-For the Class part:  State a one line summary. For example, ""I represent a paragraph of text"".
+## Design Rationale
 
-For the Responsibility part: Three sentences about my main responsibilities - what I do, what I know.
+- The parser is in its own package, so that a project that only reads DLittle documents does not load schemas.
+- `DLittle-Generator` is separate from `DLittle-Schema` because the generated classes and importers need only the latter: the generator is a development tool.
+- `DLittle-Generator-Tests` requires `DLittle-Schema-Tests` because its test class inherits from `DLSchemaTestCase`.
+- I do not define the group `default`, so loading me without naming a group loads everything, tests included.
 
-For the Collaborators Part: State my main collaborators and one line about how I interact with them. 
+## Usage
 
-Public API and Key Messages
+Metacello creates me and reads `baseline:` when a client loads DLittle, or a project that depends on it:
 
-- message one   
-- message two 
-- (for bonus points) how to create instances.
-
-   One simple example is simply gorgeous.
- 
-Internal Representation and Key Implementation Points.
-
-
-    Implementation Points
+```
+Metacello new
+	baseline: 'DLittle';
+	repository: 'github://Ducasse/DLittle:master/src';
+	load: 'Schema'
+```
 "
 Class {
 	#name : 'BaselineOfDLittle',
