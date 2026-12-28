@@ -1,5 +1,5 @@
 "
-I parse DLittle, a little language to describe data, and answer a tree of `DLList`. My key messages are `parse:`, for a document with one node, and `parseMultiple:`, for a sequence of nodes.
+I parse DLittle, a little language to describe data, and answer a tree of `DLList`. My key message is `parse:`: a document is one node. `parseMultiple:` is a convenience to read several documents from one text.
 
 A DLittle node has a key, and optionally a value and child nodes:
 
@@ -29,7 +29,7 @@ DLittleLParser exampleSerie
 
 ## Usage
 
-1. Clients send `parse:` to my class, or `parse:` and `parseMultiple:` to an instance. `DLSchema` does so to read schemas and documents.
+1. Clients send `parse:` to my class, or `parse:` and `parseMultiple:` to an instance. `DLSchema` and `DLImporter` send `parse:` to read schemas and documents.
 2. For each of these messages I create a `DLittleLexer`, which gives me the tokens.
 3. I answer the tree, or raise an `Error` at the first mistake.
 
