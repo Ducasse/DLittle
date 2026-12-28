@@ -96,6 +96,12 @@ DLDocumentValidator >> describeParentOf: aNode [
 	^ parents at: aNode ifPresent: [ :parent | ' in ' , (self describe: parent) ] ifAbsent: [ '' ]
 ]
 
+{ #category : 'private' }
+DLDocumentValidator >> describeWithParent: aNode [
+
+	^ (self describe: aNode) , (self describeParentOf: aNode)
+]
+
 { #category : 'validating' }
 DLDocumentValidator >> recordValueOf: aNode as: anEntity [
 	"Remember what validateReferences needs, and report a second definition of the same value."
@@ -107,7 +113,7 @@ DLDocumentValidator >> recordValueOf: aNode as: anEntity [
 	(values includes: aNode value)
 		ifTrue: [
 			self
-				addIssue: aNode key , ' ' , aNode value printString , ' is defined more than once but other nodes refer to ' , anEntity name
+				addIssue: (self describeWithParent: aNode) , ' is defined more than once but other nodes refer to ' , anEntity name
 				rule: 17
 				node: aNode ]
 		ifFalse: [ values add: aNode value ]
@@ -195,7 +201,7 @@ DLDocumentValidator >> validateExtra: aChild in: aNode as: anEntity seen: aSet [
 DLDocumentValidator >> validateReference: aNode to: anEntityName [
 
 	((definitions at: anEntityName ifAbsent: [ #( ) ]) includes: aNode value) ifFalse: [
-		self addIssue: (self describe: aNode) , (self describeParentOf: aNode) , ' refers to no ' , anEntityName rule: 17 node: aNode ]
+		self addIssue: (self describeWithParent: aNode) , ' refers to no ' , anEntityName rule: 17 node: aNode ]
 ]
 
 { #category : 'validating' }
@@ -215,7 +221,7 @@ DLDocumentValidator >> validateValueOf: aNode as: anEntity [
 	aNode value ifNotNil: [ self recordValueOf: aNode as: anEntity ].
 	anEntity isReference ifTrue: [
 			aNode value ifNil: [
-				self addIssue: aNode key , ' has no value but refers to ' , anEntity referredEntityName rule: 4 node: aNode ].
+				self addIssue: (self describeWithParent: aNode) , ' has no value but refers to ' , anEntity referredEntityName rule: 4 node: aNode ].
 			^ self ].
 	(schema isValue: aNode value validForType: anEntity valueType) ifFalse: [
 		self addIssue: aNode value printString , ' is not a valid ' , anEntity valueType , ' for ' , aNode key rule: 4 node: aNode ]

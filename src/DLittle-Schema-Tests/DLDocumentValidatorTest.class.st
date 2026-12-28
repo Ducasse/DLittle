@@ -223,6 +223,18 @@ DLDocumentValidatorTest >> testReferenceWithoutValueIsRejected [
 ]
 
 { #category : 'tests - references' }
+DLDocumentValidatorTest >> testReferenceWithoutValueNamesItsParent [
+
+	| issues |
+	issues := (DLSchema fromString: self coAuthorSchemaSource) validateString: '(library: mine
+		(author: King, Stephen
+			(serie: s (title: The Talisman (with) (number: 1) (price: 10) (read: true)))))'.
+	self
+		assert: (issues collect: [ :each | each printString ] as: Array)
+		equals: #( 'Rule 4: with in title ''The Talisman'' has no value but refers to Author' )
+]
+
+{ #category : 'tests - references' }
 DLDocumentValidatorTest >> testReferencesToSharedAuthorsAreValid [
 	"Both authors have a series named books: values may repeat when nothing refers to their entity."
 
@@ -236,6 +248,16 @@ DLDocumentValidatorTest >> testRepeatedDefinitionIsRejected [
 	issues := self issuesOfSharedAuthorsIn: '(library: mine (author: Straub, Peter) (author: Straub, Peter))'.
 	self assert: (self rulesOf: issues) equals: #( 17 ) asSet.
 	self assert: issues size equals: 1
+]
+
+{ #category : 'tests - references' }
+DLDocumentValidatorTest >> testRepeatedDefinitionNamesItsParent [
+
+	| issues |
+	issues := (DLSchema fromString: self coAuthorSchemaSource) validateString: '(library: mine (author: King, Stephen) (author: King, Stephen))'.
+	self
+		assert: (issues collect: [ :each | each printString ] as: Array)
+		equals: #( 'Rule 17: author ''King, Stephen'' in library ''mine'' is defined more than once but other nodes refer to Author' )
 ]
 
 { #category : 'tests' }
