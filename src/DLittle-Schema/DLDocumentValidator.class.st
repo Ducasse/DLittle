@@ -41,7 +41,7 @@ An instance can validate several documents, one after the other. It should not b
 
 ## Implementation Notes
 
-- References are checked once all the nodes are visited, because a reference may come before its definition.
+- References are checked once all the nodes are visited, because a reference may come before its definition. A node does not know its parent, so I remember it to say where a wrong reference is.
 - The values of an entity that others refer to must be unique, even when no node of the document refers to the repeated one. Values are compared as strings: `1` and `1.0` differ.
 "
 Class {
@@ -51,7 +51,8 @@ Class {
 		'schema',
 		'issues',
 		'definitions',
-		'references'
+		'references',
+		'parents'
 	],
 	#category : 'DLittle-Schema',
 	#package : 'DLittle-Schema'
@@ -79,6 +80,20 @@ DLDocumentValidator class >> instanceLibrary [
 DLDocumentValidator >> addIssue: aString rule: aNumber node: aNode [
 
 	issues add: (DLSchemaIssue rule: aNumber message: aString node: aNode)
+]
+
+{ #category : 'private' }
+DLDocumentValidator >> describe: aNode [
+	"Answer how messages designate aNode: title 'Dune', or authors when it has no value."
+
+	^ aNode value ifNil: [ aNode key ] ifNotNil: [ :value | aNode key , ' ' , value printString ]
+]
+
+{ #category : 'private' }
+DLDocumentValidator >> describeParentOf: aNode [
+	"Answer where aNode is, to add to its description. The root has no parent."
+
+	^ parents at: aNode ifPresent: [ :parent | ' in ' , (self describe: parent) ] ifAbsent: [ '' ]
 ]
 
 { #category : 'validating' }
@@ -112,6 +127,7 @@ DLDocumentValidator >> validate: aNode [
 	issues := OrderedCollection new.
 	definitions := Dictionary new.
 	references := OrderedCollection new.
+	parents := IdentityDictionary new.
 	root := schema rootEntity.
 	aNode key = root key
 		ifTrue: [
@@ -141,6 +157,7 @@ DLDocumentValidator >> validateChildrenOf: aNode as: anEntity [
 	counts := Dictionary new.
 	extras := Set new.
 	aNode restDo: [ :child |
+			parents at: child put: aNode.
 			(schema containmentOf: anEntity forKey: child key)
 				ifNil: [
 						self
@@ -178,7 +195,7 @@ DLDocumentValidator >> validateExtra: aChild in: aNode as: anEntity seen: aSet [
 DLDocumentValidator >> validateReference: aNode to: anEntityName [
 
 	((definitions at: anEntityName ifAbsent: [ #( ) ]) includes: aNode value) ifFalse: [
-		self addIssue: aNode key , ' ' , aNode value printString , ' refers to no ' , anEntityName rule: 17 node: aNode ]
+		self addIssue: (self describe: aNode) , (self describeParentOf: aNode) , ' refers to no ' , anEntityName rule: 17 node: aNode ]
 ]
 
 { #category : 'validating' }

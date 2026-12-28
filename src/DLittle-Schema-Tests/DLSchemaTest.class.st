@@ -200,7 +200,8 @@ DLSchemaTest >> testIssuesOfTheLibrarySchemaWithATypo [
 	issues := DLSchema problemsIn: DLSchema librarySchemaSourceWithTypo.
 	self
 		assert: (issues collect: [ :each | each printString ] as: Array)
-		equals: #( 'Rule 17: contains ''Bok'' refers to no Entity' 'Rule 17: contains ''Bok'' refers to no Entity' )
+		equals: #( 'Rule 17: contains ''Bok'' in entity ''Serie'' refers to no Entity'
+			   'Rule 17: contains ''Bok'' in entity ''Standalone'' refers to no Entity' )
 ]
 
 { #category : 'tests' }

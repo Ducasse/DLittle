@@ -292,6 +292,40 @@ DLDocumentValidatorTest >> testUnknownReferenceIsRejected [
 	self assert: issues first node value equals: 'Straub, Petre'
 ]
 
+{ #category : 'tests - references' }
+DLDocumentValidatorTest >> testUnknownReferenceNamesItsParent [
+
+	| issues |
+	issues := (DLSchema fromString: self coAuthorSchemaSource) validateString: '(library: mine
+		(author: King, Stephen
+			(serie: s (title: The Talisman (with: Straub, Petre) (number: 1) (price: 10) (read: true)))))'.
+	self
+		assert: (issues collect: [ :each | each printString ] as: Array)
+		equals: #( 'Rule 17: with ''Straub, Petre'' in title ''The Talisman'' refers to no Author' )
+]
+
+{ #category : 'tests - references' }
+DLDocumentValidatorTest >> testUnknownReferenceNamesItsParentWithoutValue [
+
+	| issues |
+	issues := self issuesOfSharedAuthorsIn: '(library: mine
+		(authors: (author: Straub, Petre)
+			(serie: s (title: The Talisman (number: 1) (price: 10) (read: true)))))'.
+	self
+		assert: (issues collect: [ :each | each printString ] as: Array)
+		equals: #( 'Rule 17: author ''Straub, Petre'' in authors refers to no Author' )
+]
+
+{ #category : 'tests - references' }
+DLDocumentValidatorTest >> testUnknownReferenceOfTheRootHasNoParent [
+
+	| issues |
+	issues := (DLSchema fromString: '(schema: s (root: Favorite)
+		(entity: Favorite (key: favorite) (refers: Book) (contains: Book (occurs: zeroOrMore)))
+		(entity: Book (key: title) (value: string)))') validateString: '(favorite: Dune (title: Emma))'.
+	self assert: (issues collect: [ :each | each printString ] as: Array) equals: #( 'Rule 17: favorite ''Dune'' refers to no Book' )
+]
+
 { #category : 'tests' }
 DLDocumentValidatorTest >> testWrongRootIsRejected [
 

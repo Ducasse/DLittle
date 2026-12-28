@@ -1,5 +1,5 @@
 "
-I check the rules of a schema that its self-description cannot express. The self-description declares `root:` and `contains:` with `(refers: Entity)`, so the generic validator already reports a contained entity that is not declared (`Rule 17: contains 'Bok' refers to no Entity`) and an entity declared twice. What remains for me are names of types, which are not all nodes of the schema (built-in types), and rules about values. `DLSchema class>>problemsInNode:` uses me once the schema is valid against its self-description.
+I check the rules of a schema that its self-description cannot express. The self-description declares `root:` and `contains:` with `(refers: Entity)`, so the generic validator already reports a contained entity that is not declared (`Rule 17: contains 'Bok' in entity 'Serie' refers to no Entity`) and an entity declared twice. What remains for me are names of types, which are not all nodes of the schema (built-in types), and rules about values. `DLSchema class>>problemsInNode:` uses me once the schema is valid against its self-description.
 
 Each example below changes the library schema (`DLSchema librarySchemaSource`), or the schema with references of `DLSchemaTestCase>>sharedAuthorsSchemaSource`, and shows what I report.
 
