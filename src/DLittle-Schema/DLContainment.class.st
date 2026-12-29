@@ -19,6 +19,16 @@ In a document, Aldiss has one series and one group of standalone books. Another 
 		(title: L'instant de l'eclipse (read: no) (style: fantaisie) (price: 1))))
 ```
 
+The children may also belong to other nodes. Several authors sign the series of `Authors` together:
+
+```
+(entity: Authors (key: authors)
+	(contains: AuthorRef (occurs: oneOrMore))
+	(contains: Serie (occurs: oneOrMore) (sharedBy: AuthorRef)))
+```
+
+Here `sharingEntityName` is `AuthorRef`, a reference to `Author`: each of these series is also a serie of each author that the node refers to.
+
 ## Examples
 
 ```
@@ -30,7 +40,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'entityName',
-		'occurs'
+		'occurs',
+		'sharingEntityName'
 	],
 	#category : 'DLittle-Schema',
 	#package : 'DLittle-Schema'
@@ -67,13 +78,22 @@ DLContainment >> initializeFrom: aNode [
 
 	entityName := aNode value.
 	occurs := 'one'.
-	aNode restDo: [ :child | child key = 'occurs' ifTrue: [ occurs := child value ] ]
+	aNode restDo: [ :child |
+			child key = 'occurs' ifTrue: [ occurs := child value ].
+			child key = 'sharedBy' ifTrue: [ sharingEntityName := child value ] ]
 ]
 
 { #category : 'testing' }
 DLContainment >> isCollection [
 
 	^ self maximum isNil
+]
+
+{ #category : 'testing' }
+DLContainment >> isShared [
+	"Answer whether my children also belong to the nodes that the references beside them designate."
+
+	^ sharingEntityName isNotNil
 ]
 
 { #category : 'accessing' }
@@ -104,4 +124,11 @@ DLContainment >> printOn: aStream [
 
 	super printOn: aStream.
 	aStream << ' ' << entityName asString << ' ' << occurs asString
+]
+
+{ #category : 'accessing' }
+DLContainment >> sharingEntityName [
+	"Answer the name of the entity of these references, nil when my children are not shared."
+
+	^ sharingEntityName
 ]

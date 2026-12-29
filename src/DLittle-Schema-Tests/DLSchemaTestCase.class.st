@@ -115,3 +115,10 @@ DLSchemaTestCase >> sharedAuthorsSchemaSource [
   (entity: Price (key: price) (value: number))
   (entity: Read (key: read) (value: boolean)))'
 ]
+
+{ #category : 'fixtures' }
+DLSchemaTestCase >> sharedSeriesSchemaSource [
+	"The schema sharedAuthorsSchemaSource, which also says that the series of Authors belong to each of the authors."
+
+	^ self sharedAuthorsSchemaSource copyReplaceAll: '(contains: Serie (occurs: oneOrMore))' with: '(contains: Serie (occurs: oneOrMore) (sharedBy: AuthorRef))'
+]

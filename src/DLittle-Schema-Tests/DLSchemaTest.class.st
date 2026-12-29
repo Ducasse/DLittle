@@ -345,6 +345,58 @@ DLSchemaTest >> testSchemaMustHaveARoot [
 	self assert: (self rulesOfSchema: '(schema: s (entity: A (key: a)))') equals: #( 2 ) asSet
 ]
 
+{ #category : 'tests - sharing' }
+DLSchemaTest >> testSharedByDeclaration [
+
+	| authors |
+	authors := (DLSchema fromString: self sharedSeriesSchemaSource) entityNamed: 'Authors'.
+	self deny: authors containments first isShared.
+	self assert: authors containments second isShared.
+	self assert: authors containments second sharingEntityName equals: 'AuthorRef'
+]
+
+{ #category : 'tests - sharing' }
+DLSchemaTest >> testSharedByDoesNotChangeTheDocuments [
+
+	self assertEmpty: ((DLSchema fromString: self sharedSeriesSchemaSource) validateString: self sharedAuthorsDocumentSource)
+]
+
+{ #category : 'tests - sharing' }
+DLSchemaTest >> testSharedByMustBeAReference [
+
+	self
+		assert: (self issuesOf: self sharedSeriesSchemaSource replacing: '(sharedBy: AuthorRef)' with: '(sharedBy: Serie)')
+		equals: #( 'Rule 18: entity Authors shares Serie by Serie which is not a reference' )
+]
+
+{ #category : 'tests - sharing' }
+DLSchemaTest >> testSharedByMustBeContained [
+
+	self
+		assert: (self issuesOf: self sharedSeriesSchemaSource replacing: '(sharedBy: AuthorRef)' with: '(sharedBy: Book)')
+		equals: #( 'Rule 18: entity Authors shares Serie by Book which it does not contain' )
+]
+
+{ #category : 'tests - sharing' }
+DLSchemaTest >> testSharedByUnknownEntityIsReported [
+
+	self
+		assert: (self issuesOf: self sharedSeriesSchemaSource replacing: '(sharedBy: AuthorRef)' with: '(sharedBy: AutorRef)')
+		equals: #( 'Rule 17: sharedBy ''AutorRef'' in contains ''Serie'' refers to no Entity' )
+]
+
+{ #category : 'tests - sharing' }
+DLSchemaTest >> testSharingWithAnEntityWithoutSuchChildrenIsReported [
+	"An author with at most one serie cannot have the shared ones too."
+
+	self
+		assert: (self issuesOf: self sharedSeriesSchemaSource replacing: '(contains: Serie (occurs: zeroOrMore))' with: '(contains: Serie (occurs: optional))')
+		equals: #( 'Rule 18: entity Authors shares Serie with Author which does not contain several Serie' ).
+	self
+		assert: (self issuesOf: self sharedSeriesSchemaSource replacing: '(contains: Serie (occurs: zeroOrMore))' with: '')
+		equals: #( 'Rule 18: entity Authors shares Serie with Author which does not contain several Serie' )
+]
+
 { #category : 'tests - several problems' }
 DLSchemaTest >> testStructuralErrorDoesNotHideTheOthers [
 

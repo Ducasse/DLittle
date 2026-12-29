@@ -1,5 +1,5 @@
 "
-I check the rules of a schema that its self-description cannot express. The self-description declares `root:`, `contains:` and `refers:` with `(refers: Entity)`, so the generic validator already reports an entity that is not declared (`Rule 17: contains 'Bok' in entity 'Serie' refers to no Entity`) and an entity declared twice. What remains for me are names of types, which are not all nodes of the schema (built-in types), and rules about values. `DLSchema class>>problemsInNode:` adds my issues to those of the self-description, so that all of them are reported together. The structure of the schema may therefore be wrong: I skip what is missing, not declared or not a name, since it is already reported.
+I check the rules of a schema that its self-description cannot express. The self-description declares `root:`, `contains:`, `refers:` and `sharedBy:` with `(refers: Entity)`, so the generic validator already reports an entity that is not declared (`Rule 17: contains 'Bok' in entity 'Serie' refers to no Entity`) and an entity declared twice. What remains for me are names of types, which are not all nodes of the schema (built-in types), and rules about values. `DLSchema class>>problemsInNode:` adds my issues to those of the self-description, so that all of them are reported together. The structure of the schema may therefore be wrong: I skip what is missing, not declared or not a name, since it is already reported.
 
 Each example below changes the library schema (`DLSchema librarySchemaSource`), or the schema with references of `DLSchemaTestCase>>sharedAuthorsSchemaSource`, and shows what I report.
 
@@ -83,7 +83,17 @@ And a reference designates a node by its value, so the entity it refers to must 
 Rule 17: entity AuthorRef refers to Authors which has no value
 ```
 
-The test `DLSchemaTest>>testIssuesOfTheCheckerComment` checks these messages.
+### Rule 18: children are shared by references
+
+`sharedBy:` names a reference contained beside the shared children, and the entity it refers to must contain several of them. With `(sharedBy: Book)`, then `(sharedBy: Serie)`, and then an `Author` with at most one `Serie`:
+
+```
+Rule 18: entity Authors shares Serie by Book which it does not contain
+Rule 18: entity Authors shares Serie by Serie which is not a reference
+Rule 18: entity Authors shares Serie with Author which does not contain several Serie
+```
+
+The test `DLSchemaTest>>testIssuesOfTheCheckerComment` checks these messages, and the tests of the protocol `tests - sharing` those of rule 18.
 
 ## Examples
 
@@ -185,7 +195,8 @@ DLSchemaChecker >> checkEntity: anEntity [
 	((self isName: anEntity valueType) and: [ (schema hasType: anEntity valueType) not ]) ifTrue: [
 		self addIssue: 'entity ' , anEntity name , ' has the unknown value type ' , anEntity valueType rule: 6 ].
 	anEntity isReference ifTrue: [ self checkReferenceOf: anEntity ].
-	self checkContainedKeysOf: anEntity
+	self checkContainedKeysOf: anEntity.
+	self checkSharingOf: anEntity
 ]
 
 { #category : 'checking' }
@@ -196,6 +207,30 @@ DLSchemaChecker >> checkReferenceOf: anEntity [
 	(schema entityNamed: anEntity referredEntityName) ifNotNil: [ :referred |
 		referred hasValue ifFalse: [
 			self addIssue: 'entity ' , anEntity name , ' refers to ' , referred name , ' which has no value' rule: 17 ] ]
+]
+
+{ #category : 'checking' }
+DLSchemaChecker >> checkSharingOf: anEntity [
+
+	anEntity containments
+		select: [ :each | each isShared and: [ each entityName isNotNil ] ]
+		thenDo: [ :each | self checkSharingOf: each in: anEntity ]
+]
+
+{ #category : 'checking' }
+DLSchemaChecker >> checkSharingOf: aContainment in: anEntity [
+	"The entity after sharedBy: is a reference beside the shared children, to an entity that contains several of them."
+
+	| sharing sharedText |
+	sharing := schema entityNamed: aContainment sharingEntityName.
+	sharing ifNil: [ ^ self ].
+	sharedText := 'entity ' , anEntity name , ' shares ' , aContainment entityName.
+	(anEntity containments noneSatisfy: [ :each | each entityName = sharing name ]) ifTrue: [
+		^ self addIssue: sharedText , ' by ' , sharing name , ' which it does not contain' rule: 18 ].
+	sharing isReference ifFalse: [ ^ self addIssue: sharedText , ' by ' , sharing name , ' which is not a reference' rule: 18 ].
+	(schema entityNamed: sharing referredEntityName) ifNotNil: [ :target |
+			(target containments anySatisfy: [ :each | each entityName = aContainment entityName and: [ each isCollection ] ]) ifFalse: [
+				self addIssue: sharedText , ' with ' , target name , ' which does not contain several ' , aContainment entityName rule: 18 ] ]
 ]
 
 { #category : 'checking' }

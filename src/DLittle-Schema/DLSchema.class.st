@@ -58,11 +58,15 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 
 	Value:
 		(value: aType) gives the type of the atom after the colon. The type is one of the built-in types
-		string, number, boolean, name, or a declared (type: ...). Without (value: ...) or (refers: ...) the node has no value. When it has no children either, it is a flag, for example (signed).
+		string, number, boolean, name, or a declared (type: ...). Without (value: ...) or (refers: ...) the node
+		has no value. When it has no children either, it is a flag, for example (signed).
 
 	Refers:
 		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
 		document, so the values of the nodes of Entity are unique (rule 17).
+		Root, Contains, SharedBy and Refers itself use it: their value must be the name of a declared entity, and entity
+		names are unique. The generic validator checks this, so a typo such as (contains: Bok) is reported without
+		code specific to schemas.
 
 	Contains:
 		(contains: Entity) declares that Entity may appear as a child. Lists are never packed into a value:
@@ -71,12 +75,18 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 
 	Occurs:
 		An optional child of contains telling how often the contained entity may appear:
-			one       exactly once (the default when occurs is omitted)
-			optional  zero or one
+			one         exactly once (the default when occurs is omitted)
+			optional    zero or one
 			zeroOrMore  zero or more
 			oneOrMore   one or more
 		For example, below an Entity has exactly one Key (default), at most one Value and any number of Contains.
 		The allowed words are themselves declared as the closed type occurrence at the end.
+
+	SharedBy:
+		An optional child of contains telling that the contained nodes also belong to the nodes that the references
+		beside them designate. When Authors contains AuthorRef, which refers to Author, then
+		(contains: Serie (occurs: oneOrMore) (sharedBy: AuthorRef)) in Authors says that each of its series is also a
+		serie of each of its authors (rule 18). It does not change which documents are valid.
 
 	Open:
 		(open: true) lets an entity accept undeclared keys; they are not checked and may appear only once.
@@ -84,7 +94,7 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 
 	Types:
 		(type: name (base: builtin) (choice: ...) (alias: x (for: y))) has exactly one built-in base,
-		optional closed choices, and aliases that apply only inside this type (e.g. yes for true).""
+		optional closed choices, and aliases that apply only inside this type (e.g. yes for true).
 
 ```
 (schema: dlittle
@@ -105,8 +115,10 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		(entity: Refers   (key: refers)   (refers: Entity))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (refers: Entity)
-			(contains: Occurs (occurs: optional)))
+			(contains: Occurs   (occurs: optional))
+			(contains: SharedBy (occurs: optional)))
 		(entity: Occurs   (key: occurs)   (value: occurrence))
+		(entity: SharedBy (key: sharedBy) (refers: Entity))
 		(entity: Type     (key: type)     (value: name)
 			(contains: Base)
 			(contains: Choice (occurs: zeroOrMore))
@@ -118,8 +130,7 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		(entity: For      (key: for)      (value: string))
 		(type: occurrence (base: string)
 			(choice: one) (choice: optional) (choice: zeroOrMore) (choice: oneOrMore)))
-```			
-		
+```
 "
 Class {
 	#name : 'DLSchema',
@@ -288,7 +299,7 @@ DLSchema class >> metaSource [
 	Refers:
 		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
 		document, so the values of the nodes of Entity are unique (rule 17).
-		Root, Contains and Refers itself use it: their value must be the name of a declared entity, and entity
+		Root, Contains, SharedBy and Refers itself use it: their value must be the name of a declared entity, and entity
 		names are unique. The generic validator checks this, so a typo such as (contains: Bok) is reported without
 		code specific to schemas.
 
@@ -305,6 +316,12 @@ DLSchema class >> metaSource [
 			oneOrMore   one or more
 		For example, below an Entity has exactly one Key (default), at most one Value and any number of Contains.
 		The allowed words are themselves declared as the closed type occurrence at the end.
+
+	SharedBy:
+		An optional child of contains telling that the contained nodes also belong to the nodes that the references
+		beside them designate. When Authors contains AuthorRef, which refers to Author, then
+		(contains: Serie (occurs: oneOrMore) (sharedBy: AuthorRef)) in Authors says that each of its series is also a
+		serie of each of its authors (rule 18). It does not change which documents are valid.
 
 	Open:
 		(open: true) lets an entity accept undeclared keys; they are not checked and may appear only once.
@@ -332,8 +349,10 @@ DLSchema class >> metaSource [
 		(entity: Refers   (key: refers)   (refers: Entity))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (refers: Entity)
-			(contains: Occurs (occurs: optional)))
+			(contains: Occurs   (occurs: optional))
+			(contains: SharedBy (occurs: optional)))
 		(entity: Occurs   (key: occurs)   (value: occurrence))
+		(entity: SharedBy (key: sharedBy) (refers: Entity))
 		(entity: Type     (key: type)     (value: name)
 			(contains: Base)
 			(contains: Choice (occurs: zeroOrMore))
