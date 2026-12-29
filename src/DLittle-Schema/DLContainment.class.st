@@ -19,15 +19,15 @@ In a document, Aldiss has one series and one group of standalone books. Another 
 		(title: L'instant de l'eclipse (read: no) (style: fantaisie) (price: 1))))
 ```
 
-The children may also belong to other nodes. Several authors sign the series of `Authors` together:
+The children may only mention nodes introduced elsewhere, and they may also belong to other nodes. Several authors sign the series of a collaboration together:
 
 ```
-(entity: Authors (key: authors)
-	(contains: AuthorRef (occurs: oneOrMore))
-	(contains: Serie (occurs: oneOrMore) (sharedBy: AuthorRef)))
+(entity: Collaboration (key: collaboration)
+	(contains: Author (occurs: oneOrMore) (reference))
+	(contains: Serie (occurs: oneOrMore) (sharedBy: Author)))
 ```
 
-Here `sharingEntityName` is `AuthorRef`, a reference to `Author`: each of these series is also a serie of each author that the node refers to.
+The first `contains:` answers true to `isReference`: the authors are those of the library, and are not introduced here. `DLSchema>>entityOf:` then answers a declaration of references to `Author`. The `sharingEntityName` of the second one is `Author`: each of these series is also a serie of each author mentioned beside it.
 
 ## Examples
 
@@ -41,7 +41,8 @@ Class {
 	#instVars : [
 		'entityName',
 		'occurs',
-		'sharingEntityName'
+		'sharingEntityName',
+		'isReference'
 	],
 	#category : 'DLittle-Schema',
 	#package : 'DLittle-Schema'
@@ -74,12 +75,20 @@ DLContainment >> entityName [
 ]
 
 { #category : 'initialization' }
+DLContainment >> initialize [
+
+	super initialize.
+	isReference := false
+]
+
+{ #category : 'initialization' }
 DLContainment >> initializeFrom: aNode [
 
 	entityName := aNode value.
 	occurs := 'one'.
 	aNode restDo: [ :child |
 			child key = 'occurs' ifTrue: [ occurs := child value ].
+			child key = 'reference' ifTrue: [ isReference := true ].
 			child key = 'sharedBy' ifTrue: [ sharingEntityName := child value ] ]
 ]
 
@@ -87,6 +96,13 @@ DLContainment >> initializeFrom: aNode [
 DLContainment >> isCollection [
 
 	^ self maximum isNil
+]
+
+{ #category : 'testing' }
+DLContainment >> isReference [
+	"Answer whether my children only mention nodes introduced elsewhere in the document."
+
+	^ isReference
 ]
 
 { #category : 'testing' }

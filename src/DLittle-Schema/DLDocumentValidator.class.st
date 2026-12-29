@@ -173,14 +173,14 @@ DLDocumentValidator >> validateChildrenOf: aNode as: anEntity [
 							seen: extras ]
 				ifNotNil: [ :containment |
 						counts at: containment put: (counts at: containment ifAbsent: [ 0 ]) + 1.
-						self validate: child as: (schema entityNamed: containment entityName) ] ].
+						self validate: child as: (schema entityOf: containment) ] ].
 	anEntity containments do: [ :containment |
 			| count |
 			count := counts at: containment ifAbsent: [ 0 ].
 			(containment acceptsCount: count) ifFalse: [
 					self
 						addIssue:
-							aNode key , ' has ' , count printString , ' ' , (schema entityNamed: containment entityName) key , ' but expects '
+							aNode key , ' has ' , count printString , ' ' , (schema entityOf: containment) key , ' but expects '
 							, containment occurs
 						rule: 2
 						node: aNode ] ]
@@ -191,7 +191,7 @@ DLDocumentValidator >> validateExtra: aChild in: aNode as: anEntity seen: aSet [
 	"aChild has a key anEntity does not declare: it is only accepted, unchecked, in an open entity, once."
 
 	anEntity isOpen ifFalse: [
-		^ self addIssue: aChild key printString , ' is not declared in ' , anEntity name rule: 13 node: aChild ].
+		^ self addIssue: aChild key printString , ' is not declared in ' , anEntity designation rule: 13 node: aChild ].
 	(aSet includes: aChild key) ifTrue: [
 		^ self addIssue: 'extra key ' , aChild key printString , ' appears more than once in ' , aNode key rule: 16 node: aChild ].
 	aSet add: aChild key

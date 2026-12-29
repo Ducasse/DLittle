@@ -19,6 +19,12 @@ DLDocumentValidatorTest >> issuesOfSharedAuthorsIn: aString [
 ]
 
 { #category : 'helpers' }
+DLDocumentValidatorTest >> messagesOfMentionedAuthorsIn: aString [
+
+	^ ((DLSchema fromString: self mentionedAuthorsSchemaSource) validateString: aString) collect: [ :each | each printString ] as: Array
+]
+
+{ #category : 'helpers' }
 DLDocumentValidatorTest >> rulesOfDocument: aString [
 
 	^ self rulesOf: (self schema validateString: aString)
@@ -174,6 +180,33 @@ DLDocumentValidatorTest >> testIssuesOfTheBookWithMistakes [
 DLDocumentValidatorTest >> testLibraryDocumentIsValid [
 
 	self assert: (self schema validateString: self libraryDocumentSource) isEmpty
+]
+
+{ #category : 'tests - mentions' }
+DLDocumentValidatorTest >> testMentionCannotHaveChildren [
+	"The series of an author are written where the author is introduced."
+
+	self
+		assert: (self messagesOfMentionedAuthorsIn: (self collaborationDocumentSource
+				  copyReplaceAll: '(author: King, Stephen)'
+				  with: '(author: King, Stephen (serie: Mr Mercedes))'))
+		equals: #( 'Rule 13: ''serie'' is not declared in a reference to Author' )
+]
+
+{ #category : 'tests - mentions' }
+DLDocumentValidatorTest >> testMentionOfAnUnknownAuthorIsRejected [
+
+	self
+		assert: (self messagesOfMentionedAuthorsIn: (self collaborationDocumentSource
+				  copyReplaceAll: '(author: King, Stephen)'
+				  with: '(author: King, Stefen)'))
+		equals: #( 'Rule 17: author ''King, Stefen'' in collaboration refers to no Author' )
+]
+
+{ #category : 'tests - mentions' }
+DLDocumentValidatorTest >> testMentionedAuthorsAreValid [
+
+	self assertEmpty: (self messagesOfMentionedAuthorsIn: self collaborationDocumentSource)
 ]
 
 { #category : 'tests' }

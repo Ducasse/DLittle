@@ -81,7 +81,7 @@ DLDomainClassModel >> entity [
 { #category : 'private' }
 DLDomainClassModel >> entityOf: aContainment [
 
-	^ generator schema entityNamed: aContainment entityName
+	^ generator schema entityOf: aContainment
 ]
 
 { #category : 'export methods' }

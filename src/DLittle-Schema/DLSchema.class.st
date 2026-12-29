@@ -87,10 +87,17 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		For example, below an Entity has exactly one Key (default), at most one Value and any number of Contains.
 		The allowed words are themselves declared as the closed type occurrence at the end.
 
+	Reference:
+		An optional flag of contains telling that the children only mention nodes introduced elsewhere. With
+		(contains: Author (occurs: oneOrMore) (reference)) in Collaboration, the node (author: King) in a collaboration
+		is the author King of the library, and has no children there. It is the short form of an entity with the
+		same key and (refers: Author), so Author must have an identity (rule 17). Such an entity is still needed
+		when the reference has another key or children of its own.
+
 	SharedBy:
 		An optional child of contains telling that the contained nodes also belong to the nodes that the references
-		beside them designate. When Authors contains AuthorRef, which refers to Author, then
-		(contains: Serie (occurs: oneOrMore) (sharedBy: AuthorRef)) in Authors says that each of its series is also a
+		beside them designate. When Collaboration contains Author with (reference), then
+		(contains: Serie (occurs: oneOrMore) (sharedBy: Author)) in Collaboration says that each of its series is also a
 		serie of each of its authors (rule 18). It does not change which documents are valid.
 
 	Open:
@@ -122,9 +129,11 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		(entity: Identity (key: identity))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (refers: Entity)
-			(contains: Occurs   (occurs: optional))
-			(contains: SharedBy (occurs: optional)))
+			(contains: Occurs    (occurs: optional))
+			(contains: Reference (occurs: optional))
+			(contains: SharedBy  (occurs: optional)))
 		(entity: Occurs   (key: occurs)   (value: occurrence))
+		(entity: Reference (key: reference))
 		(entity: SharedBy (key: sharedBy) (refers: Entity))
 		(entity: Type     (key: type)     (value: name)
 			(contains: Base)
@@ -329,10 +338,17 @@ DLSchema class >> metaSource [
 		For example, below an Entity has exactly one Key (default), at most one Value and any number of Contains.
 		The allowed words are themselves declared as the closed type occurrence at the end.
 
+	Reference:
+		An optional flag of contains telling that the children only mention nodes introduced elsewhere. With
+		(contains: Author (occurs: oneOrMore) (reference)) in Collaboration, the node (author: King) in a collaboration
+		is the author King of the library, and has no children there. It is the short form of an entity with the
+		same key and (refers: Author), so Author must have an identity (rule 17). Such an entity is still needed
+		when the reference has another key or children of its own.
+
 	SharedBy:
 		An optional child of contains telling that the contained nodes also belong to the nodes that the references
-		beside them designate. When Authors contains AuthorRef, which refers to Author, then
-		(contains: Serie (occurs: oneOrMore) (sharedBy: AuthorRef)) in Authors says that each of its series is also a
+		beside them designate. When Collaboration contains Author with (reference), then
+		(contains: Serie (occurs: oneOrMore) (sharedBy: Author)) in Collaboration says that each of its series is also a
 		serie of each of its authors (rule 18). It does not change which documents are valid.
 
 	Open:
@@ -363,9 +379,11 @@ DLSchema class >> metaSource [
 		(entity: Identity (key: identity))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (refers: Entity)
-			(contains: Occurs   (occurs: optional))
-			(contains: SharedBy (occurs: optional)))
+			(contains: Occurs    (occurs: optional))
+			(contains: Reference (occurs: optional))
+			(contains: SharedBy  (occurs: optional)))
 		(entity: Occurs   (key: occurs)   (value: occurrence))
+		(entity: Reference (key: reference))
 		(entity: SharedBy (key: sharedBy) (refers: Entity))
 		(entity: Type     (key: type)     (value: name)
 			(contains: Base)
@@ -417,6 +435,17 @@ DLSchema >> entities [
 DLSchema >> entityNamed: aName [
 
 	^ entities detect: [ :each | each name = aName ] ifNone: [ nil ]
+]
+
+{ #category : 'accessing' }
+DLSchema >> entityOf: aContainment [
+	"Answer the declaration of the children of aContainment, nil when their entity is not declared. With (reference), they only mention nodes of this entity."
+
+	| entity |
+	entity := self entityNamed: aContainment entityName.
+	^ (entity isNotNil and: [ aContainment isReference ])
+		  ifTrue: [ entity asReference ]
+		  ifFalse: [ entity ]
 ]
 
 { #category : 'testing' }
@@ -485,6 +514,16 @@ DLSchema >> rootEntity [
 DLSchema >> rootName [
 
 	^ rootName
+]
+
+{ #category : 'accessing' }
+DLSchema >> sharingReferenceOf: aContainment in: anEntity [
+	"Answer the declaration of the references that share the children of aContainment, nil when anEntity does not contain it."
+
+	^ anEntity containments
+		  detect: [ :each | each entityName = aContainment sharingEntityName ]
+		  ifFound: [ :each | self entityOf: each ]
+		  ifNone: [ nil ]
 ]
 
 { #category : 'accessing' }

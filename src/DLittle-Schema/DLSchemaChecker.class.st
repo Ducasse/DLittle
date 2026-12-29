@@ -204,8 +204,17 @@ DLSchemaChecker >> checkEntity: anEntity [
 	(anEntity hasIdentity and: [ anEntity hasValue not ]) ifTrue: [
 		self addIssue: 'entity ' , anEntity name , ' has an identity but no value' rule: 19 ].
 	anEntity isReference ifTrue: [ self checkReferenceOf: anEntity ].
+	anEntity containments select: [ :each | each isReference ] thenDo: [ :each | self checkIdentityOf: each entityName referredBy: anEntity ].
 	self checkContainedKeysOf: anEntity.
 	self checkSharingOf: anEntity
+]
+
+{ #category : 'checking' }
+DLSchemaChecker >> checkIdentityOf: anEntityName referredBy: anEntity [
+
+	(schema entityNamed: anEntityName) ifNotNil: [ :referred |
+		referred hasIdentity ifFalse: [
+			self addIssue: 'entity ' , anEntity name , ' refers to ' , referred name , ' which has no identity' rule: 17 ] ]
 ]
 
 { #category : 'checking' }
@@ -213,9 +222,7 @@ DLSchemaChecker >> checkReferenceOf: anEntity [
 
 	anEntity hasValueType ifTrue: [
 		self addIssue: 'entity ' , anEntity name , ' has both a value type and a reference' rule: 17 ].
-	(schema entityNamed: anEntity referredEntityName) ifNotNil: [ :referred |
-		referred hasIdentity ifFalse: [
-			self addIssue: 'entity ' , anEntity name , ' refers to ' , referred name , ' which has no identity' rule: 17 ] ]
+	self checkIdentityOf: anEntity referredEntityName referredBy: anEntity
 ]
 
 { #category : 'checking' }
@@ -231,11 +238,11 @@ DLSchemaChecker >> checkSharingOf: aContainment in: anEntity [
 	"The entity after sharedBy: is a reference beside the shared children, to an entity that contains several of them."
 
 	| sharing sharedText |
-	sharing := schema entityNamed: aContainment sharingEntityName.
-	sharing ifNil: [ ^ self ].
+	(schema entityNamed: aContainment sharingEntityName) ifNil: [ ^ self ].
 	sharedText := 'entity ' , anEntity name , ' shares ' , aContainment entityName.
-	(anEntity containments noneSatisfy: [ :each | each entityName = sharing name ]) ifTrue: [
-		^ self addIssue: sharedText , ' by ' , sharing name , ' which it does not contain' rule: 18 ].
+	sharing := schema sharingReferenceOf: aContainment in: anEntity.
+	sharing ifNil: [
+		^ self addIssue: sharedText , ' by ' , aContainment sharingEntityName , ' which it does not contain' rule: 18 ].
 	sharing isReference ifFalse: [ ^ self addIssue: sharedText , ' by ' , sharing name , ' which is not a reference' rule: 18 ].
 	(schema entityNamed: sharing referredEntityName) ifNotNil: [ :target |
 			(target containments anySatisfy: [ :each | each entityName = aContainment entityName and: [ each isCollection ] ]) ifFalse: [

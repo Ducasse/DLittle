@@ -166,9 +166,9 @@ DLDomainGenerator >> generatedProtocol [
 
 { #category : 'testing' }
 DLDomainGenerator >> hasClass: anEntity [
-	"Answer whether anEntity needs a class. Otherwise its value is enough, and it is held by its parent."
+	"Answer whether anEntity needs a class. Otherwise its value is enough, and it is held by its parent. A mention of the root is not the root."
 
-	^ anEntity name = schema rootName or: [ anEntity hasIdentity or: [ anEntity containments isNotEmpty or: [ anEntity isOpen ] ] ]
+	^ anEntity == schema rootEntity or: [ anEntity hasIdentity or: [ anEntity containments isNotEmpty or: [ anEntity isOpen ] ] ]
 ]
 
 { #category : 'naming' }
@@ -320,7 +320,7 @@ DLDomainGenerator >> sharingsWith: anEntity [
 
 	^ schema entities flatCollect: [ :owner |
 		  owner containments
-			  select: [ :each | each isShared and: [ (schema entityNamed: each sharingEntityName) referredEntityName = anEntity name ] ]
+			  select: [ :each | each isShared and: [ (schema sharingReferenceOf: each in: owner) referredEntityName = anEntity name ] ]
 			  thenCollect: [ :each | owner -> each ] ]
 ]
 

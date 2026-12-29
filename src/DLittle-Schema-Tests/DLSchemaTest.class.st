@@ -112,6 +112,27 @@ DLSchemaTest >> testContainedKeysMustBeUnique [
 		equals: #( 11 ) asSet
 ]
 
+{ #category : 'tests - mentions' }
+DLSchemaTest >> testContainedReferenceDeclaration [
+
+	| schema library collaboration |
+	schema := DLSchema fromString: self mentionedAuthorsSchemaSource.
+	library := schema entityNamed: 'Library'.
+	collaboration := schema entityNamed: 'Collaboration'.
+	self deny: (schema entityOf: library containments first) isReference.
+	self assert: (schema entityOf: collaboration containments first) isReference.
+	self assert: (schema entityOf: collaboration containments first) referredEntityName equals: 'Author'.
+	self assert: (schema entityOf: collaboration containments first) key equals: 'author'
+]
+
+{ #category : 'tests - mentions' }
+DLSchemaTest >> testContainedReferenceNeedsAnIdentity [
+
+	self
+		assert: (self issuesOf: self mentionedAuthorsSchemaSource replacing: '(contains: Collaboration (occurs: zeroOrMore))' with: '(contains: Collaboration (occurs: zeroOrMore)) (contains: Serie (occurs: optional) (reference))')
+		equals: #( 'Rule 17: entity Library refers to Serie which has no identity' )
+]
+
 { #category : 'tests' }
 DLSchemaTest >> testDeclaredTypeCanBeUsedAsValue [
 
@@ -364,6 +385,15 @@ DLSchemaTest >> testRootMustBeDeclared [
 DLSchemaTest >> testSchemaMustHaveARoot [
 
 	self assert: (self rulesOfSchema: '(schema: s (entity: A (key: a)))') equals: #( 2 ) asSet
+]
+
+{ #category : 'tests - mentions' }
+DLSchemaTest >> testSharedByContainedEntityMustBeAReference [
+	"The authors would be introduced by the collaboration, and not mentioned."
+
+	self
+		assert: (self issuesOf: self mentionedAuthorsSchemaSource replacing: ' (reference)' with: '')
+		equals: #( 'Rule 18: entity Collaboration shares Serie by Author which is not a reference' )
 ]
 
 { #category : 'tests - sharing' }

@@ -27,12 +27,6 @@ DLDomainGeneratorTest >> assertRoundTripOf: aString with: aGenerator [
 ]
 
 { #category : 'helpers' }
-DLDomainGeneratorTest >> collaborationDocumentSource [
-
-	^ self sharedAuthorsDocumentSource copyReplaceAll: '(authors:' with: '(collaboration:'
-]
-
-{ #category : 'helpers' }
 DLDomainGeneratorTest >> collaborationSchemaSource [
 	"The schema with shared series, where the group of authors has a good name: the variables are named after its key."
 
@@ -357,6 +351,28 @@ DLDomainGeneratorTest >> testKeyThatCannotBeAnInstanceVariableIsReported [
 	self assert: generator problems size equals: 1
 ]
 
+{ #category : 'tests - mentions' }
+DLDomainGeneratorTest >> testMentionedAuthorIsTheIntroducedOne [
+
+	| library |
+	library := self import: self collaborationDocumentSource withSchema: self mentionedAuthorsSchemaSource.
+	self assert: library collaborations first authors first identicalTo: library authors first
+]
+
+{ #category : 'tests - mentions' }
+DLDomainGeneratorTest >> testMentionedAuthorsShareSeries [
+
+	| king |
+	king := (self import: self collaborationDocumentSource withSchema: self mentionedAuthorsSchemaSource) authors first.
+	self assert: (king allSeries collect: [ :each | each serie ] as: Array) equals: #( 'books' 'The Talisman' )
+]
+
+{ #category : 'tests - mentions' }
+DLDomainGeneratorTest >> testMentionsAreExportedWithoutChildren [
+
+	self assertRoundTripOf: self collaborationDocumentSource with: (self generatorFor: self mentionedAuthorsSchemaSource)
+]
+
 { #category : 'tests - problems' }
 DLDomainGeneratorTest >> testMethodOverridingTheSuperclassIsReported [
 
@@ -461,6 +477,18 @@ DLDomainGeneratorTest >> testRenamedVariablesAreExportedWithTheirKeys [
 		nameValueOf: 'Author' as: 'name';
 		nameSlotOf: 'With' as: 'coauthors'.
 	self assertRoundTripOf: self coAuthorDocumentSource with: generator
+]
+
+{ #category : 'tests - mentions' }
+DLDomainGeneratorTest >> testRootCanBeMentioned [
+
+	| author |
+	author := self
+		          import: '(author: King (friend: Straub (author: King)))'
+		          withSchema: '(schema: s (root: Author)
+		(entity: Author (key: author) (value: string) (identity) (contains: Friend (occurs: zeroOrMore)))
+		(entity: Friend (key: friend) (value: string) (contains: Author (reference))))'.
+	self assert: author friends first author identicalTo: author
 ]
 
 { #category : 'tests - import' }

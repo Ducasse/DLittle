@@ -105,7 +105,8 @@ A schema declares the entities of a document, the key that introduces each of th
 - The built-in types are `string`, `number`, `boolean` and `name`. A declared `type:` restricts one of them with choices, or adds aliases such as `yes` for `true`.
 - `(identity)` says that the nodes of an entity are objects of their own, designated by their value, which is therefore unique in a document. Without it, a value is only a text that can be repeated: an author has an identity, a style has none.
 - `(refers: Entity)`, used instead of `(value: ...)`, declares a reference to another node of the document. The entity must have an identity.
-- `(sharedBy: Reference)`, below a `contains:`, says that the children also belong to the nodes that the references beside them designate (see [Sharing children](#sharing-children)).
+- `(reference)`, below a `contains:`, says that the children only mention nodes introduced elsewhere. It is the short form of `refers:` when the reference has the same key as its target and no children.
+- `(sharedBy: Entity)`, below a `contains:`, says that the children also belong to the nodes of this entity mentioned beside them (see [Sharing children](#sharing-children)).
 - `(open: true)` lets an entity accept keys that are not declared.
 
 With this schema in the string `schemaSource`:
@@ -193,13 +194,12 @@ Several authors can sign a series together. The series is written once, in the c
 	(entity: Author (key: author) (value: string) (identity)
 		(contains: Serie (occurs: zeroOrMore)))
 	(entity: Collaboration (key: collaboration)
-		(contains: AuthorRef (occurs: oneOrMore))
-		(contains: Serie (occurs: oneOrMore) (sharedBy: AuthorRef)))
-	(entity: AuthorRef (key: author) (refers: Author))
+		(contains: Author (occurs: oneOrMore) (reference))
+		(contains: Serie (occurs: oneOrMore) (sharedBy: Author)))
 	(entity: Serie (key: serie) (value: string)))
 ```
 
-An author then knows its collaborations, and `allSeries` answers the shared series too:
+The library introduces the authors, and a collaboration only mentions them, because of `(reference)`. An author then knows its collaborations, and `allSeries` answers the shared series too:
 
 ```smalltalk
 | library king |

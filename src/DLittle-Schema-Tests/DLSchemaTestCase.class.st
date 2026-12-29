@@ -50,6 +50,12 @@ DLSchemaTestCase >> coAuthorSchemaSource [
 ]
 
 { #category : 'fixtures' }
+DLSchemaTestCase >> collaborationDocumentSource [
+
+	^ self sharedAuthorsDocumentSource copyReplaceAll: '(authors:' with: '(collaboration:'
+]
+
+{ #category : 'fixtures' }
 DLSchemaTestCase >> libraryDocumentSource [
 
 	^ DLSchema libraryDocumentSource
@@ -59,6 +65,29 @@ DLSchemaTestCase >> libraryDocumentSource [
 DLSchemaTestCase >> librarySchemaSource [
 
 	^ DLSchema librarySchemaSource
+]
+
+{ #category : 'fixtures' }
+DLSchemaTestCase >> mentionedAuthorsSchemaSource [
+	"A collaboration mentions authors with (reference), without an intermediate entity."
+
+	^ '(schema: library
+  (root: Library)
+  (entity: Library (key: library) (value: string)
+    (contains: Author (occurs: zeroOrMore))
+    (contains: Collaboration (occurs: zeroOrMore)))
+  (entity: Author (key: author) (value: string) (identity)
+    (contains: Serie (occurs: zeroOrMore)))
+  (entity: Collaboration (key: collaboration)
+    (contains: Author (occurs: oneOrMore) (reference))
+    (contains: Serie (occurs: oneOrMore) (sharedBy: Author)))
+  (entity: Serie (key: serie) (value: string)
+    (contains: Book (occurs: oneOrMore)))
+  (entity: Book (key: title) (value: string)
+    (contains: Number) (contains: Price) (contains: Read))
+  (entity: Number (key: number) (value: number))
+  (entity: Price (key: price) (value: number))
+  (entity: Read (key: read) (value: boolean)))'
 ]
 
 { #category : 'helpers' }

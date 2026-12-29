@@ -58,10 +58,26 @@ DLEntityDeclaration class >> instanceBook [
 		(contains: Read) (contains: Style) (contains: Price))')
 ]
 
+{ #category : 'converting' }
+DLEntityDeclaration >> asReference [
+	"Answer the declaration of the nodes that mention mine, with the same key and nothing but a value."
+
+	^ self class new setReferenceTo: name key: key
+]
+
 { #category : 'accessing' }
 DLEntityDeclaration >> containments [
 
 	^ containments
+]
+
+{ #category : 'accessing' }
+DLEntityDeclaration >> designation [
+	"Answer how messages designate my nodes. A declaration made by asReference has the name of the entity it refers to."
+
+	^ name = referredEntityName
+		  ifTrue: [ 'a reference to ' , name ]
+		  ifFalse: [ name ]
 ]
 
 { #category : 'testing' }
@@ -141,6 +157,14 @@ DLEntityDeclaration >> printOn: aStream [
 DLEntityDeclaration >> referredEntityName [
 
 	^ referredEntityName
+]
+
+{ #category : 'initialization' }
+DLEntityDeclaration >> setReferenceTo: aName key: aKey [
+
+	name := aName.
+	key := aKey.
+	referredEntityName := aName
 ]
 
 { #category : 'accessing' }
