@@ -21,7 +21,7 @@ DLDomainGenerator instanceLibrary problems
 
 - I generate ordinary classes and methods instead of interpreting the schema, so that the domain can be read, extended and committed.
 - The names that do not suit the domain are changed in me, with `nameValueOf:as:` and `nameSlotOf:as:`, and not in the schema: a schema describes data and does not know about classes.
-- Names are never made unique automatically. When two of them collide, I report it with `problems` and generate nothing.
+- Names are never made unique automatically. When two of them collide, `DLGenerationChecker` reports it, `problems` answers it, and I generate nothing.
 
 ## Usage
 
@@ -61,45 +61,6 @@ DLDomainGenerator class >> instanceLibrary [
 		  yourself
 ]
 
-{ #category : 'checking' }
-DLDomainGenerator >> checkClassNamesIn: problems [
-
-	| names |
-	names := (self classModels collect: [ :each | each className ]) , { self importerName }.
-	(self duplicatesIn: names) do: [ :each | problems add: 'two classes would be named ' , each ].
-	names asSet do: [ :each |
-		self environment at: each asSymbol ifPresent: [ :existing |
-				(existing isBehavior and: [ existing package name asString = packageName asString ]) ifFalse: [
-					problems add: each , ' already exists outside the package ' , packageName , ': use another prefix' ] ] ]
-]
-
-{ #category : 'checking' }
-DLDomainGenerator >> checkImportSelectorsIn: problems [
-
-	| selectors |
-	selectors := self classModels collect: [ :each | self importSelectorOf: each entity ].
-	selectors do: [ :each |
-		(DLImporter includesSelector: each asSymbol) ifTrue: [ problems add: 'the import method ' , each , ' would override the one of DLImporter' ] ]
-]
-
-{ #category : 'checking' }
-DLDomainGenerator >> checkOverridesIn: problems [
-
-	(valueNames keys , slotNames keys) asSet do: [ :each |
-		(schema entityNamed: each) ifNil: [ problems add: 'a name is given for the unknown entity ' , each ] ]
-]
-
-{ #category : 'checking' }
-DLDomainGenerator >> checkSlotsOf: aModel in: problems [
-
-	| names |
-	names := aModel slotNames.
-	(self duplicatesIn: names) do: [ :each |
-			problems add: aModel className , ' would have two instance variables named ' , each , ': use nameSlotOf:as: or nameValueOf:as:' ].
-	names asSet do: [ :each |
-		(self isValidSlotName: each) ifFalse: [ problems add: each , ' cannot be an instance variable of ' , aModel className ] ]
-]
-
 { #category : 'generating' }
 DLDomainGenerator >> classModels [
 
@@ -128,14 +89,6 @@ DLDomainGenerator >> compileAll: associations in: aClass [
 		aClass removeSelector: each selector ].
 	associations do: [ :each |
 		(aClass includesSelector: each key) ifFalse: [ self compile: each value in: aClass ] ]
-]
-
-{ #category : 'checking' }
-DLDomainGenerator >> duplicatesIn: aCollection [
-
-	| bag |
-	bag := aCollection asBag.
-	^ aCollection asSet select: [ :each | (bag occurrencesOf: each) > 1 ]
 ]
 
 { #category : 'accessing' }
@@ -241,14 +194,6 @@ DLDomainGenerator >> installClassNamed: aString superclass: aClass slots: aColle
 			   yourself)
 ]
 
-{ #category : 'checking' }
-DLDomainGenerator >> isValidSlotName: aString [
-	"The accessors of class, hash, etc. would break the objects."
-
-	^ (aString matchesRegex: '[a-z_][A-Za-z0-9_]*') and: [
-		  (#( 'self' 'super' 'true' 'false' 'nil' 'thisContext' 'thisProcess' 'class' 'hash' 'initialize' 'yourself' ) includes: aString) not ]
-]
-
 { #category : 'configuring' }
 DLDomainGenerator >> nameSlotOf: anEntityName as: aString [
 	"Name aString the instance variable holding anEntityName in the classes that contain it. By default it is the key of the entity, in the plural for a collection."
@@ -261,6 +206,12 @@ DLDomainGenerator >> nameValueOf: anEntityName as: aString [
 	"Name aString the instance variable holding the value of anEntityName in its own class. By default it is the key of the entity."
 
 	valueNames at: anEntityName put: aString
+]
+
+{ #category : 'accessing' }
+DLDomainGenerator >> packageName [
+
+	^ packageName
 ]
 
 { #category : 'configuring' }
@@ -288,15 +239,14 @@ DLDomainGenerator >> prefix: aString [
 DLDomainGenerator >> problems [
 	"Answer the descriptions of what prevents the generation, empty when it is possible."
 
-	| problems |
-	schema ifNil: [ ^ #( 'there is no schema' ) ].
-	packageName ifNil: [ ^ #( 'there is no package name' ) ].
-	problems := OrderedCollection new.
-	self checkOverridesIn: problems.
-	self checkClassNamesIn: problems.
-	self checkImportSelectorsIn: problems.
-	self classModels do: [ :each | self checkSlotsOf: each in: problems ].
-	^ problems
+	^ DLGenerationChecker new check: self
+]
+
+{ #category : 'accessing' }
+DLDomainGenerator >> renamedEntityNames [
+	"Answer the names of the entities given to nameValueOf:as: and nameSlotOf:as:. They may not be in the schema."
+
+	^ (valueNames keys , slotNames keys) asSet
 ]
 
 { #category : 'accessing' }

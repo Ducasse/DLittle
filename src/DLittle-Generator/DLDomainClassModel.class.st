@@ -50,6 +50,15 @@ DLDomainClassModel >> comment [
 ]
 
 { #category : 'accessing' }
+DLDomainClassModel >> entitiesInSlot: aString [
+	"Answer the contained entities held by the instance variable aString. There are several when their names collide."
+
+	^ entity containments
+		  select: [ :each | (generator slotNameOf: each) = aString ]
+		  thenCollect: [ :each | self entityOf: each ]
+]
+
+{ #category : 'accessing' }
 DLDomainClassModel >> entity [
 
 	^ entity

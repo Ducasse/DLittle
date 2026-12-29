@@ -1,0 +1,186 @@
+"
+I check that a correct schema can become classes, with the names chosen in a `DLDomainGenerator`. My key message is `check:`, which answers the descriptions of all the problems.
+
+For example, a library contains `Author`, whose key `author` becomes the plural `authors`, and `Authors`, whose key is `authors`. The schema is correct and its documents can be validated, but the class of the library cannot be generated:
+
+```
+LibLibrary would have several instance variables named authors, for Author (key author) and Authors (key authors): rename one of them, for example with nameSlotOf: 'Authors' as: '...'
+```
+
+## Examples
+
+```
+DLGenerationChecker exampleCollision
+```
+
+## Design Rationale
+
+- I am not a part of `DLSchemaChecker`, which tells whether a schema is correct. My problems matter only to generate code: someone who only validates documents must not get an error about instance variables.
+- My answer does not depend only on the schema. The same schema may have a problem with some names or some prefix, and none with others.
+- I propose a renaming but never apply it: only the user knows a good name.
+
+## Usage
+
+`DLDomainGenerator>>problems` creates me and sends me `check:` with the generator. `DLDomainGenerator>>generate` generates nothing when I find a problem. I do not stop at the first one, except when the generator has no schema or no package name. I do not change the generator.
+"
+Class {
+	#name : 'DLGenerationChecker',
+	#superclass : 'Object',
+	#instVars : [
+		'generator',
+		'problems'
+	],
+	#category : 'DLittle-Generator',
+	#package : 'DLittle-Generator'
+}
+
+{ #category : 'examples' }
+DLGenerationChecker class >> exampleCollision [
+	"Inspect the problem of the library when the title of a book is renamed price: a book already has a price."
+
+	<example>
+	| generator |
+	generator := DLDomainGenerator instanceLibrary.
+	generator nameValueOf: 'Book' as: 'price'.
+	(self instanceDefault check: generator) inspect
+]
+
+{ #category : 'instances' }
+DLGenerationChecker class >> instanceDefault [
+
+	<sampleInstance>
+	^ self new
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> addProblem: aString [
+
+	problems add: aString
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> check: aGenerator [
+	"Answer the descriptions of what prevents aGenerator from generating, empty when nothing does."
+
+	generator := aGenerator.
+	problems := OrderedCollection new.
+	generator schema ifNil: [ ^ #( 'there is no schema' ) ].
+	generator packageName ifNil: [ ^ #( 'there is no package name' ) ].
+	self
+		checkRenamedEntities;
+		checkClassNames;
+		checkImportSelectors;
+		checkSlots.
+	^ problems
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> checkClassNames [
+
+	| names |
+	names := (generator classModels collect: [ :each | each className ]) , { generator importerName }.
+	(self duplicatesIn: names) do: [ :each | self addProblem: 'two classes would be named ' , each ].
+	names asSet do: [ :each | self checkPackageOfClassNamed: each ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> checkImportSelectors [
+
+	generator classModels do: [ :each |
+		| selector |
+		selector := generator importSelectorOf: each entity.
+		(DLImporter includesSelector: selector asSymbol) ifTrue: [
+			self addProblem: 'the import method ' , selector , ' would override the one of DLImporter' ] ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> checkPackageOfClassNamed: aString [
+	"A class of another package must not be replaced."
+
+	generator environment at: aString asSymbol ifPresent: [ :existing |
+		(existing isBehavior and: [ existing package name asString = generator packageName asString ]) ifFalse: [
+			self addProblem: aString , ' already exists outside the package ' , generator packageName , ': use another prefix' ] ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> checkRenamedEntities [
+
+	generator renamedEntityNames do: [ :each |
+		(generator schema entityNamed: each) ifNil: [ self addProblem: 'a name is given for the unknown entity ' , each ] ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> checkSlots [
+
+	generator classModels do: [ :each | self checkSlotsOf: each ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> checkSlotsOf: aModel [
+
+	| names |
+	names := aModel slotNames.
+	(self duplicatesIn: names) do: [ :each | self reportCollisionOf: each in: aModel ].
+	names asSet do: [ :each |
+		(self isValidSlotName: each) ifFalse: [ self addProblem: each , ' cannot be an instance variable of ' , aModel className ] ]
+]
+
+{ #category : 'reporting' }
+DLGenerationChecker >> describe: anEntity [
+
+	^ anEntity name , ' (key ' , anEntity key , ')'
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> duplicatesIn: aCollection [
+
+	| bag |
+	bag := aCollection asBag.
+	^ aCollection asSet select: [ :each | (bag occurrencesOf: each) > 1 ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> isValidSlotName: aString [
+	"The accessors of class, hash, etc. would break the objects."
+
+	^ (aString matchesRegex: '[a-z_][A-Za-z0-9_]*') and: [
+		  (#( 'self' 'super' 'true' 'false' 'nil' 'thisContext' 'thisProcess' 'class' 'hash' 'initialize' 'yourself' ) includes: aString) not ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> isValueOf: aModel namedAs: aString [
+
+	^ aModel entity hasValue and: [ aModel valueSlotName = aString ]
+]
+
+{ #category : 'reporting' }
+DLGenerationChecker >> originsOf: aString in: aModel [
+	"Describe what the class of aModel would hold in the instance variable aString."
+
+	| origins |
+	origins := OrderedCollection new.
+	(self isValueOf: aModel namedAs: aString) ifTrue: [ origins add: 'the value of ' , aModel entity name ].
+	origins addAll: ((aModel entitiesInSlot: aString) collect: [ :each | self describe: each ]).
+	(aModel entity isOpen and: [ aString = 'properties' ]) ifTrue: [ origins add: 'the undeclared children' ].
+	^ origins
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> renamingOf: aString in: aModel [
+	"Answer the message that removes the collision by renaming a contained entity, or the value when there is none."
+
+	| entities |
+	entities := aModel entitiesInSlot: aString.
+	^ entities
+		  ifEmpty: [ 'nameValueOf: ' , aModel entity name printString , ' as: ''...''' ]
+		  ifNotEmpty: [ 'nameSlotOf: ' , entities last name printString , ' as: ''...''' ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> reportCollisionOf: aString in: aModel [
+
+	self addProblem: (String streamContents: [ :stream |
+			 stream << aModel className << ' would have several instance variables named ' << aString << ', for '.
+			 (self originsOf: aString in: aModel) do: [ :each | stream << each ] separatedBy: [ stream << ' and ' ].
+			 stream << ': rename one of them, for example with ' << (self renamingOf: aString in: aModel) ])
+]

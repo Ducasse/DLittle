@@ -67,8 +67,9 @@ DLDomainGeneratorTest >> testClassOfAnotherPackageIsNotReplaced [
 
 { #category : 'tests - problems' }
 DLDomainGeneratorTest >> testCollidingSlotNamesAreReported [
+	"The plural of the key author is the key of Authors."
 
-	self assert: (self generatorFor: self sharedAuthorsSchemaSource) problems size equals: 1
+	self assert: (self generatorFor: self sharedAuthorsSchemaSource) problems asArray equals: #( 'LibLibrary would have several instance variables named authors, for Author (key author) and Authors (key authors): rename one of them, for example with nameSlotOf: ''Authors'' as: ''...''' )
 ]
 
 { #category : 'tests - import' }
@@ -218,7 +219,7 @@ DLDomainGeneratorTest >> testRenamedValueCollidingWithAChildIsReported [
 	generator := self generatorFor: self namedAuthorSchemaSource.
 	self assertEmpty: generator problems.
 	generator nameValueOf: 'Author' as: 'name'.
-	self assert: generator problems size equals: 1
+	self assert: generator problems asArray equals: #( 'LibAuthor would have several instance variables named name, for the value of Author and Name (key name): rename one of them, for example with nameSlotOf: ''Name'' as: ''...''' )
 ]
 
 { #category : 'tests - import' }
@@ -240,6 +241,15 @@ DLDomainGeneratorTest >> testValueCanBeRenamed [
 	generator := self generatorFor: self librarySchemaSource.
 	generator nameValueOf: 'Author' as: 'name'.
 	self assert: (generator generate new importString: self libraryDocumentSource) name equals: 'Aldiss / Brian'
+]
+
+{ #category : 'tests - problems' }
+DLDomainGeneratorTest >> testValueCollidingWithTheExtrasIsReported [
+	"An open entity keeps its undeclared children in properties. No child can be renamed here, only the value."
+
+	| generator |
+	generator := self generatorFor: '(schema: s (root: Sheet) (entity: Sheet (key: properties) (value: string) (open: true)))'.
+	self assert: generator problems asArray equals: #( 'LibSheet would have several instance variables named properties, for the value of Sheet and the undeclared children: rename one of them, for example with nameValueOf: ''Sheet'' as: ''...''' )
 ]
 
 { #category : 'tests - import' }
