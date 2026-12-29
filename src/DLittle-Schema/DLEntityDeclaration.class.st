@@ -1,5 +1,5 @@
 "
-I represent an (entity: ...) declaration: the key that introduces me in data, the type of my value or the entity my value refers to (both nil when I have no value), whether I accept undeclared keys, and the entities I contain.
+I represent an (entity: ...) declaration: the key that introduces me in data, the type of my value or the entity my value refers to (both nil when I have no value), whether I have an identity, whether I accept undeclared keys, and the entities I contain.
 
 For example, this declaration of the library schema:
 
@@ -35,7 +35,8 @@ Class {
 		'valueType',
 		'isOpen',
 		'containments',
-		'referredEntityName'
+		'referredEntityName',
+		'hasIdentity'
 	],
 	#category : 'DLittle-Schema',
 	#package : 'DLittle-Schema'
@@ -64,6 +65,13 @@ DLEntityDeclaration >> containments [
 ]
 
 { #category : 'testing' }
+DLEntityDeclaration >> hasIdentity [
+	"Answer whether my nodes are objects of their own, designated by their value: this value is unique in a document, and other nodes can refer to it."
+
+	^ hasIdentity
+]
+
+{ #category : 'testing' }
 DLEntityDeclaration >> hasValue [
 
 	^ self hasValueType or: [ self isReference ]
@@ -80,6 +88,7 @@ DLEntityDeclaration >> initialize [
 
 	super initialize.
 	isOpen := false.
+	hasIdentity := false.
 	containments := OrderedCollection new
 ]
 
@@ -91,6 +100,7 @@ DLEntityDeclaration >> initializeFrom: aNode [
 			child key = 'key' ifTrue: [ key := child value ].
 			child key = 'value' ifTrue: [ valueType := child value ].
 			child key = 'refers' ifTrue: [ referredEntityName := child value ].
+			child key = 'identity' ifTrue: [ hasIdentity := true ].
 			child key = 'open' ifTrue: [ isOpen := child value = 'true' ].
 			child key = 'contains' ifTrue: [ containments add: (DLContainment fromNode: child) ] ]
 ]

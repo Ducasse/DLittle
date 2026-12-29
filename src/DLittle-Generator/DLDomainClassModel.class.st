@@ -302,7 +302,7 @@ DLDomainClassModel >> writeChildrenOn: aStream [
 { #category : 'import methods' }
 DLDomainClassModel >> writeDefinitionOn: aStream [
 
-	(generator schema isReferred: entity) ifFalse: [ ^ self ].
+	entity hasIdentity ifFalse: [ ^ self ].
 	aStream tab; << 'self define: object as: '; print: entity name; << ' for: aNode.'; cr
 ]
 

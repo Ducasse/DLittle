@@ -151,9 +151,9 @@ DLSchemaTest >> testEntityDeclaration [
 
 { #category : 'tests' }
 DLSchemaTest >> testEntityDeclaredTwiceIsReported [
-	"Entity names are referred to, so they must be unique."
+	"The self-description gives an identity to Entity, so the names of entities are unique."
 
-	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (entity: A (key: b)))') equals: #( 17 ) asSet
+	self assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a)) (entity: A (key: b)))') equals: #( 19 ) asSet
 ]
 
 { #category : 'tests' }
@@ -166,6 +166,23 @@ DLSchemaTest >> testEntityIsClosedByDefault [
 DLSchemaTest >> testFromStringSignalsAnInvalidSchema [
 
 	self should: [ DLSchema fromString: '(schema: s (root: Missing) (entity: A (key: a)))' ] raise: DLSchemaError
+]
+
+{ #category : 'tests - identity' }
+DLSchemaTest >> testIdentityDeclaration [
+
+	| schema |
+	schema := DLSchema fromString: self sharedAuthorsSchemaSource.
+	self assert: (schema entityNamed: 'Author') hasIdentity.
+	self deny: (schema entityNamed: 'Serie') hasIdentity
+]
+
+{ #category : 'tests - identity' }
+DLSchemaTest >> testIdentityNeedsAValue [
+
+	self
+		assert: (self issuesOf: self sharedAuthorsSchemaSource replacing: '(key: authors)' with: '(key: authors) (identity)')
+		equals: #( 'Rule 19: entity Authors has an identity but no value' )
 ]
 
 { #category : 'tests - several problems' }
@@ -219,8 +236,8 @@ DLSchemaTest >> testIssuesOfTheCheckerComment [
 		assert: (self issuesOf: self sharedAuthorsSchemaSource replacing: '(refers: Author)' with: '(value: string) (refers: Author)')
 		equals: #( 'Rule 17: entity AuthorRef has both a value type and a reference' ).
 	self
-		assert: (self issuesOf: self sharedAuthorsSchemaSource replacing: '(refers: Author)' with: '(refers: Authors)')
-		equals: #( 'Rule 17: entity AuthorRef refers to Authors which has no value' )
+		assert: (self issuesOf: self sharedAuthorsSchemaSource replacing: '(refers: Author)' with: '(refers: Serie)')
+		equals: #( 'Rule 17: entity AuthorRef refers to Serie which has no identity' )
 ]
 
 { #category : 'tests' }
@@ -318,12 +335,16 @@ DLSchemaTest >> testReferredEntityMustBeDeclared [
 		equals: #( 'Rule 17: refers ''Autor'' in entity ''A'' refers to no Entity' )
 ]
 
-{ #category : 'tests - references' }
-DLSchemaTest >> testReferredEntityMustHaveAValue [
+{ #category : 'tests - identity' }
+DLSchemaTest >> testReferredEntityMustHaveAnIdentity [
+	"Referring to Style does not silently change what Style is: its declaration must say it."
 
 	self
-		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (contains: R)) (entity: R (key: r) (refers: A)))')
-		equals: #( 17 ) asSet
+		assert: (self
+				 issuesOf: self librarySchemaSource
+				 replacing: '(contains: Read) (contains: Style) (contains: Price))'
+				 with: '(contains: Read) (contains: Style) (contains: Price) (contains: Favourite (occurs: optional))) (entity: Favourite (key: favourite) (refers: Style))')
+		equals: #( 'Rule 17: entity Favourite refers to Style which has no identity' )
 ]
 
 { #category : 'tests' }

@@ -61,12 +61,17 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		string, number, boolean, name, or a declared (type: ...). Without (value: ...) or (refers: ...) the node
 		has no value. When it has no children either, it is a flag, for example (signed).
 
+	Identity:
+		(identity) says that the nodes of an entity are objects of their own, designated by their value. The value
+		is therefore unique in the document (rule 19). Without it a value is only a text, which can be repeated:
+		an Author has an identity, a Style has none.
+
 	Refers:
 		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
-		document, so the values of the nodes of Entity are unique (rule 17).
+		document. Entity must have an identity (rule 17).
 		Root, Contains, SharedBy and Refers itself use it: their value must be the name of a declared entity, and entity
-		names are unique. The generic validator checks this, so a typo such as (contains: Bok) is reported without
-		code specific to schemas.
+		names are unique since Entity has an identity. The generic validator checks this, so a typo such as
+		(contains: Bok) is reported without code specific to schemas.
 
 	Contains:
 		(contains: Entity) declares that Entity may appear as a child. Lists are never packed into a value:
@@ -104,15 +109,17 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 			(contains: Entity (occurs: oneOrMore))
 			(contains: Type   (occurs: zeroOrMore)))
 		(entity: Root     (key: root)     (refers: Entity))
-		(entity: Entity   (key: entity)   (value: name)
+		(entity: Entity   (key: entity)   (value: name) (identity)
 			(contains: Key)
 			(contains: Value    (occurs: optional))
 			(contains: Refers   (occurs: optional))
+			(contains: Identity (occurs: optional))
 			(contains: Open     (occurs: optional))
 			(contains: Contains (occurs: zeroOrMore)))
 		(entity: Key      (key: key)      (value: name))
 		(entity: Value    (key: value)    (value: name))
 		(entity: Refers   (key: refers)   (refers: Entity))
+		(entity: Identity (key: identity))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (refers: Entity)
 			(contains: Occurs   (occurs: optional))
@@ -296,12 +303,17 @@ DLSchema class >> metaSource [
 		string, number, boolean, name, or a declared (type: ...). Without (value: ...) or (refers: ...) the node
 		has no value. When it has no children either, it is a flag, for example (signed).
 
+	Identity:
+		(identity) says that the nodes of an entity are objects of their own, designated by their value. The value
+		is therefore unique in the document (rule 19). Without it a value is only a text, which can be repeated:
+		an Author has an identity, a Style has none.
+
 	Refers:
 		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
-		document, so the values of the nodes of Entity are unique (rule 17).
+		document. Entity must have an identity (rule 17).
 		Root, Contains, SharedBy and Refers itself use it: their value must be the name of a declared entity, and entity
-		names are unique. The generic validator checks this, so a typo such as (contains: Bok) is reported without
-		code specific to schemas.
+		names are unique since Entity has an identity. The generic validator checks this, so a typo such as
+		(contains: Bok) is reported without code specific to schemas.
 
 	Contains:
 		(contains: Entity) declares that Entity may appear as a child. Lists are never packed into a value:
@@ -338,15 +350,17 @@ DLSchema class >> metaSource [
 			(contains: Entity (occurs: oneOrMore))
 			(contains: Type   (occurs: zeroOrMore)))
 		(entity: Root     (key: root)     (refers: Entity))
-		(entity: Entity   (key: entity)   (value: name)
+		(entity: Entity   (key: entity)   (value: name) (identity)
 			(contains: Key)
 			(contains: Value    (occurs: optional))
 			(contains: Refers   (occurs: optional))
+			(contains: Identity (occurs: optional))
 			(contains: Open     (occurs: optional))
 			(contains: Contains (occurs: zeroOrMore)))
 		(entity: Key      (key: key)      (value: name))
 		(entity: Value    (key: value)    (value: name))
 		(entity: Refers   (key: refers)   (refers: Entity))
+		(entity: Identity (key: identity))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (refers: Entity)
 			(contains: Occurs   (occurs: optional))
@@ -433,13 +447,6 @@ DLSchema >> initializeFrom: aNode [
 DLSchema >> isBuiltinType: aName [
 
 	^ self class builtinTypeNames includes: aName
-]
-
-{ #category : 'testing' }
-DLSchema >> isReferred: anEntity [
-	"Answer whether some entity refers to anEntity."
-
-	^ entities anySatisfy: [ :each | each referredEntityName = anEntity name ]
 ]
 
 { #category : 'validating' }

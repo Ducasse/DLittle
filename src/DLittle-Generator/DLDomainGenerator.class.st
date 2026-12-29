@@ -3,7 +3,7 @@ I generate the domain classes of a DLittle schema, a `DLImporter` that creates t
 
 | In the schema | In Pharo |
 | --- | --- |
-| entity with children, open, referred to, or root | a class |
+| entity with an identity, children, open, or root | a class |
 | any other entity | an instance variable of its parent |
 | value of an entity that has a class | an instance variable named after the key |
 | zeroOrMore, oneOrMore | a collection with a plural name |
@@ -168,8 +168,7 @@ DLDomainGenerator >> generatedProtocol [
 DLDomainGenerator >> hasClass: anEntity [
 	"Answer whether anEntity needs a class. Otherwise its value is enough, and it is held by its parent."
 
-	^ anEntity name = schema rootName or: [
-			  anEntity containments isNotEmpty or: [ anEntity isOpen or: [ schema isReferred: anEntity ] ] ]
+	^ anEntity name = schema rootName or: [ anEntity hasIdentity or: [ anEntity containments isNotEmpty or: [ anEntity isOpen ] ] ]
 ]
 
 { #category : 'naming' }

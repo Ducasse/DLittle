@@ -154,8 +154,8 @@ DLDomainGeneratorTest >> testCircularReferencesAreReported [
 
 	| generator |
 	generator := self generatorFor: '(schema: s (root: C)
-		(entity: A (key: a) (refers: B))
-		(entity: B (key: b) (refers: A))
+		(entity: A (key: a) (refers: B) (identity))
+		(entity: B (key: b) (refers: A) (identity))
 		(entity: C (key: c) (refers: A) (contains: A) (contains: B)))'.
 	self assert: generator problems asArray equals: #( 'the value of A has no text: A refers to B, B refers to A' 'the value of B has no text: B refers to A, A refers to B' )
 ]
@@ -196,7 +196,7 @@ DLDomainGeneratorTest >> testEachReferenceSharesItsOwnChildren [
 			(comic: Mute (writer: Moore (role: idea)) (artist: Gibbons) (drawing: D3)))'
 		        withSchema: '(schema: s (root: Shop)
 			(entity: Shop (key: shop) (value: string) (contains: Person (occurs: zeroOrMore)) (contains: Comic (occurs: zeroOrMore)))
-			(entity: Person (key: person) (value: string) (contains: Text (occurs: zeroOrMore)) (contains: Drawing (occurs: zeroOrMore)))
+			(entity: Person (key: person) (value: string) (identity) (contains: Text (occurs: zeroOrMore)) (contains: Drawing (occurs: zeroOrMore)))
 			(entity: Comic (key: comic) (value: string) (contains: Writer) (contains: Artist (occurs: oneOrMore))
 				(contains: Text (occurs: optional) (sharedBy: Writer)) (contains: Drawing (occurs: zeroOrMore) (sharedBy: Artist)))
 			(entity: Writer (key: writer) (refers: Person) (contains: Role))
@@ -211,6 +211,21 @@ DLDomainGeneratorTest >> testEachReferenceSharesItsOwnChildren [
 	self assertEmpty: moore allDrawings.
 	self assertEmpty: gibbons allTexts.
 	self assert: gibbons allDrawings asArray equals: #( 'D1' 'D2' 'D3' )
+]
+
+{ #category : 'tests - import' }
+DLDomainGeneratorTest >> testEntityWithAnIdentityIsAnObject [
+	"Author has no children, and no entity refers to it. Country has no identity: it is only a text."
+
+	| library |
+	library := self
+		           import: '(library: mine (author: King) (country: USA))'
+		           withSchema: '(schema: s (root: Library)
+		(entity: Library (key: library) (value: string) (contains: Author) (contains: Country))
+		(entity: Author (key: author) (value: string) (identity))
+		(entity: Country (key: country) (value: string)))'.
+	self assert: library author author equals: 'King'.
+	self assert: library country equals: 'USA'
 ]
 
 { #category : 'tests - errors' }
@@ -422,8 +437,8 @@ DLDomainGeneratorTest >> testReferenceToAReferenceIsExported [
 		assertRoundTripOf: '(library: mine (author: King) (pen: King) (favourite: King))'
 		with: (self generatorFor: '(schema: s (root: Library)
 		(entity: Library (key: library) (value: string) (contains: Author) (contains: Pen) (contains: Favourite))
-		(entity: Author (key: author) (value: string))
-		(entity: Pen (key: pen) (refers: Author))
+		(entity: Author (key: author) (value: string) (identity))
+		(entity: Pen (key: pen) (refers: Author) (identity))
 		(entity: Favourite (key: favourite) (refers: Pen)))')
 ]
 

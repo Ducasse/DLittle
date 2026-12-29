@@ -103,7 +103,8 @@ A schema declares the entities of a document, the key that introduces each of th
 
 - `occurs:` is `one` (the default), `optional`, `zeroOrMore` or `oneOrMore`.
 - The built-in types are `string`, `number`, `boolean` and `name`. A declared `type:` restricts one of them with choices, or adds aliases such as `yes` for `true`.
-- `(refers: Entity)`, used instead of `(value: ...)`, declares a reference to another node of the document.
+- `(identity)` says that the nodes of an entity are objects of their own, designated by their value, which is therefore unique in a document. Without it, a value is only a text that can be repeated: an author has an identity, a style has none.
+- `(refers: Entity)`, used instead of `(value: ...)`, declares a reference to another node of the document. The entity must have an identity.
 - `(sharedBy: Reference)`, below a `contains:`, says that the children also belong to the nodes that the references beside them designate (see [Sharing children](#sharing-children)).
 - `(open: true)` lets an entity accept keys that are not declared.
 
@@ -189,7 +190,7 @@ Several authors can sign a series together. The series is written once, in the c
 	(entity: Library (key: library) (value: string)
 		(contains: Author (occurs: zeroOrMore))
 		(contains: Collaboration (occurs: zeroOrMore)))
-	(entity: Author (key: author) (value: string)
+	(entity: Author (key: author) (value: string) (identity)
 		(contains: Serie (occurs: zeroOrMore)))
 	(entity: Collaboration (key: collaboration)
 		(contains: AuthorRef (occurs: oneOrMore))

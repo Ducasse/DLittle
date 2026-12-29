@@ -133,6 +133,19 @@ DLDocumentValidatorTest >> testForgottenColonIsRejectedInClosedEntity [
 	self assert: (self rulesOfFlagDocument: '(title: Dune (price: 8) (signed) (price 8))') equals: #( 13 ) asSet
 ]
 
+{ #category : 'tests - identity' }
+DLDocumentValidatorTest >> testIdentityIsUniqueWithoutReferences [
+	"No entity refers to Author."
+
+	| issues |
+	issues := (DLSchema fromString: '(schema: s (root: Library)
+		(entity: Library (key: library) (value: string) (contains: Author (occurs: zeroOrMore)))
+		(entity: Author (key: author) (value: string) (identity)))') validateString: '(library: mine (author: King) (author: King))'.
+	self
+		assert: (issues collect: [ :each | each printString ] as: Array)
+		equals: #( 'Rule 19: author ''King'' in library ''mine'' is defined more than once but Author has an identity' )
+]
+
 { #category : 'tests' }
 DLDocumentValidatorTest >> testIsValid [
 
@@ -236,7 +249,7 @@ DLDocumentValidatorTest >> testReferenceWithoutValueNamesItsParent [
 
 { #category : 'tests - references' }
 DLDocumentValidatorTest >> testReferencesToSharedAuthorsAreValid [
-	"Both authors have a series named books: values may repeat when nothing refers to their entity."
+	"Both authors have a series named books: values may repeat when their entity has no identity."
 
 	self assert: (self issuesOfSharedAuthorsIn: self sharedAuthorsDocumentSource) isEmpty
 ]
@@ -246,7 +259,7 @@ DLDocumentValidatorTest >> testRepeatedDefinitionIsRejected [
 
 	| issues |
 	issues := self issuesOfSharedAuthorsIn: '(library: mine (author: Straub, Peter) (author: Straub, Peter))'.
-	self assert: (self rulesOf: issues) equals: #( 17 ) asSet.
+	self assert: (self rulesOf: issues) equals: #( 19 ) asSet.
 	self assert: issues size equals: 1
 ]
 
@@ -257,7 +270,7 @@ DLDocumentValidatorTest >> testRepeatedDefinitionNamesItsParent [
 	issues := (DLSchema fromString: self coAuthorSchemaSource) validateString: '(library: mine (author: King, Stephen) (author: King, Stephen))'.
 	self
 		assert: (issues collect: [ :each | each printString ] as: Array)
-		equals: #( 'Rule 17: author ''King, Stephen'' in library ''mine'' is defined more than once but other nodes refer to Author' )
+		equals: #( 'Rule 19: author ''King, Stephen'' in library ''mine'' is defined more than once but Author has an identity' )
 ]
 
 { #category : 'tests' }
@@ -344,7 +357,7 @@ DLDocumentValidatorTest >> testUnknownReferenceOfTheRootHasNoParent [
 	| issues |
 	issues := (DLSchema fromString: '(schema: s (root: Favorite)
 		(entity: Favorite (key: favorite) (refers: Book) (contains: Book (occurs: zeroOrMore)))
-		(entity: Book (key: title) (value: string)))') validateString: '(favorite: Dune (title: Emma))'.
+		(entity: Book (key: title) (value: string) (identity)))') validateString: '(favorite: Dune (title: Emma))'.
 	self assert: (issues collect: [ :each | each printString ] as: Array) equals: #( 'Rule 17: favorite ''Dune'' refers to no Book' )
 ]
 

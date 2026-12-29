@@ -1,7 +1,7 @@
 "
 I check that a parsed DLittle document follows a `DLSchema`. My key message is `validate:`, which answers all the problems as `DLSchemaIssue` instances, and an empty collection when the document is valid.
 
-I report a wrong root (rule 5), wrong values (rule 4), undeclared keys (rule 13), extra keys that are repeated in an open entity (rule 16), wrong numbers of occurrences (rule 2) and wrong references (rule 17).
+I report a wrong root (rule 5), wrong values (rule 4), undeclared keys (rule 13), extra keys that are repeated in an open entity (rule 16), wrong numbers of occurrences (rule 2), wrong references (rule 17) and repeated identities (rule 19).
 
 For example, validating this book against the library schema:
 
@@ -42,7 +42,7 @@ An instance can validate several documents, one after the other. It should not b
 ## Implementation Notes
 
 - References are checked once all the nodes are visited, because a reference may come before its definition. A node does not know its parent, so I remember it to say where a wrong reference is.
-- The values of an entity that others refer to must be unique, even when no node of the document refers to the repeated one. Values are compared as strings: `1` and `1.0` differ.
+- The values of an entity that has an identity must be unique, even when nothing refers to it. Values are compared as strings: `1` and `1.0` differ.
 "
 Class {
 	#name : 'DLDocumentValidator',
@@ -104,17 +104,17 @@ DLDocumentValidator >> describeWithParent: aNode [
 
 { #category : 'validating' }
 DLDocumentValidator >> recordValueOf: aNode as: anEntity [
-	"Remember what validateReferences needs, and report a second definition of the same value."
+	"Remember what validateReferences needs, and report a second node with the same identity."
 
 	| values |
 	anEntity isReference ifTrue: [ references add: aNode -> anEntity referredEntityName ].
-	(schema isReferred: anEntity) ifFalse: [ ^ self ].
+	anEntity hasIdentity ifFalse: [ ^ self ].
 	values := definitions at: anEntity name ifAbsentPut: [ Set new ].
 	(values includes: aNode value)
 		ifTrue: [
 			self
-				addIssue: (self describeWithParent: aNode) , ' is defined more than once but other nodes refer to ' , anEntity name
-				rule: 17
+				addIssue: (self describeWithParent: aNode) , ' is defined more than once but ' , anEntity name , ' has an identity'
+				rule: 19
 				node: aNode ]
 		ifFalse: [ values add: aNode value ]
 ]

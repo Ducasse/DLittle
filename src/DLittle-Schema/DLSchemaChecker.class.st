@@ -70,17 +70,16 @@ The value of an entity is either of a type or a reference, not both:
 Rule 17: entity AuthorRef has both a value type and a reference
 ```
 
-And a reference designates a node by its value, so the entity it refers to must have one. `Authors` groups authors and has no value:
+And a reference designates exactly one node, so the entity it refers to must have an identity. Two authors may each have a serie named `books`, so `Serie` has none:
 
 ```
-(entity: Authors (key: authors)
-	(contains: AuthorRef (occurs: oneOrMore))
-	(contains: Serie (occurs: oneOrMore)))
-(entity: AuthorRef (key: author) (refers: Authors))
+(entity: Serie (key: serie) (value: string)
+	(contains: Book (occurs: oneOrMore)))
+(entity: AuthorRef (key: author) (refers: Serie))
 ```
 
 ```
-Rule 17: entity AuthorRef refers to Authors which has no value
+Rule 17: entity AuthorRef refers to Serie which has no identity
 ```
 
 ### Rule 18: children are shared by references
@@ -93,7 +92,15 @@ Rule 18: entity Authors shares Serie by Serie which is not a reference
 Rule 18: entity Authors shares Serie with Author which does not contain several Serie
 ```
 
-The test `DLSchemaTest>>testIssuesOfTheCheckerComment` checks these messages, and the tests of the protocol `tests - sharing` those of rule 18.
+### Rule 19: an identity is a value
+
+The value of a node designates it, so an entity without value cannot have an identity. With `(entity: Authors (key: authors) (identity) ...)`:
+
+```
+Rule 19: entity Authors has an identity but no value
+```
+
+The test `DLSchemaTest>>testIssuesOfTheCheckerComment` checks these messages, and the tests of the protocols `tests - sharing` and `tests - identity` those of rules 18 and 19.
 
 ## Examples
 
@@ -194,6 +201,8 @@ DLSchemaChecker >> checkEntity: anEntity [
 
 	((self isName: anEntity valueType) and: [ (schema hasType: anEntity valueType) not ]) ifTrue: [
 		self addIssue: 'entity ' , anEntity name , ' has the unknown value type ' , anEntity valueType rule: 6 ].
+	(anEntity hasIdentity and: [ anEntity hasValue not ]) ifTrue: [
+		self addIssue: 'entity ' , anEntity name , ' has an identity but no value' rule: 19 ].
 	anEntity isReference ifTrue: [ self checkReferenceOf: anEntity ].
 	self checkContainedKeysOf: anEntity.
 	self checkSharingOf: anEntity
@@ -205,8 +214,8 @@ DLSchemaChecker >> checkReferenceOf: anEntity [
 	anEntity hasValueType ifTrue: [
 		self addIssue: 'entity ' , anEntity name , ' has both a value type and a reference' rule: 17 ].
 	(schema entityNamed: anEntity referredEntityName) ifNotNil: [ :referred |
-		referred hasValue ifFalse: [
-			self addIssue: 'entity ' , anEntity name , ' refers to ' , referred name , ' which has no value' rule: 17 ] ]
+		referred hasIdentity ifFalse: [
+			self addIssue: 'entity ' , anEntity name , ' refers to ' , referred name , ' which has no identity' rule: 17 ] ]
 ]
 
 { #category : 'checking' }
