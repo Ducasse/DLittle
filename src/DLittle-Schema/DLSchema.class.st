@@ -462,6 +462,32 @@ DLSchema >> rootName [
 ]
 
 { #category : 'accessing' }
+DLSchema >> textOf: anObject as: aTypeName [
+	"Answer the text that stands for anObject in a document, as valueOf:as: reads it. It is never an alias."
+
+	(self typeNamed: aTypeName) ifNotNil: [ :type |
+		type choices
+			detect: [ :each | (self valueOf: each as: aTypeName) = anObject ]
+			ifFound: [ :choice | ^ choice ] ].
+	^ anObject isFloat
+		  ifTrue: [ self textOfFloat: anObject ]
+		  ifFalse: [ anObject asString ]
+]
+
+{ #category : 'private' }
+DLSchema >> textOfFloat: aFloat [
+	"A number of a document has no exponent: 1.0e-5 is written 0.00001."
+
+	| text fraction places |
+	text := aFloat printString.
+	(text includes: $e) ifFalse: [ ^ text ].
+	fraction := aFloat asMinimalDecimalFraction.
+	places := 1.
+	[ (fraction * (10 raisedTo: places)) isInteger ] whileFalse: [ places := places + 1 ].
+	^ fraction printShowingDecimalPlaces: places
+]
+
+{ #category : 'accessing' }
 DLSchema >> typeNamed: aName [
 
 	^ types detect: [ :each | each name = aName ] ifNone: [ nil ]

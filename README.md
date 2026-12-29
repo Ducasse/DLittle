@@ -12,7 +12,7 @@ DLittle can:
 
 - parse such documents into a tree,
 - validate them against a schema, itself written in DLittle,
-- generate Pharo classes from a schema, and import documents as instances of these classes.
+- generate Pharo classes from a schema, import documents as instances of these classes, and export the instances as documents.
 
 ## The language
 
@@ -55,7 +55,7 @@ By default everything is loaded. To load less, use one of these groups:
 | Group | Contents |
 | --- | --- |
 | `Core` | the parser and the tree |
-| `Schema` | `Core`, schemas, validation and the importer superclass |
+| `Schema` | `Core`, schemas, validation and the superclasses of the importers and exporters |
 | `Generator` | `Schema` and the generator of domain classes |
 | `Tests` | all the tests, and the packages they need |
 
@@ -130,7 +130,7 @@ For a larger example, see `DLSchema class>>librarySchemaSource` and `DLSchema cl
 
 ## Generating domain classes
 
-`DLDomainGenerator` turns a schema into ordinary Pharo classes, with an importer that creates their instances:
+`DLDomainGenerator` turns a schema into ordinary Pharo classes, with an importer that creates their instances and an exporter that writes them:
 
 ```smalltalk
 DLDomainGenerator new
@@ -140,7 +140,7 @@ DLDomainGenerator new
 	generate
 ```
 
-With the schema above, this creates `LibSerie`, `LibBook` and `LibLibraryImporter` in the package `MyLibrary`. You can then import a document:
+With the schema above, this creates `LibSerie`, `LibBook`, `LibLibraryImporter` and `LibLibraryExporter` in the package `MyLibrary`. You can then import a document:
 
 ```smalltalk
 | serie book |
@@ -155,6 +155,28 @@ book price. "23"
 ```
 
 The importer converts the values and resolves the references. It validates the document first, and signals a `DLDocumentError` when it is not valid.
+
+The exporter does the opposite:
+
+```smalltalk
+book price: 25.
+LibLibraryExporter new exportString: serie
+```
+
+answers:
+
+```
+(serie : Broken Earth
+	(title : The fifth season
+		(signed)
+		(style : SF)
+		(price : 25))
+	(title : The obelisk gate
+		(style : fantasy)
+		(price : 23)))
+```
+
+It validates the document too, so an object without a mandatory child is not written. The document is equivalent to the imported one but not always identical: aliases are replaced by their values, and the children follow the order of the schema.
 
 You can generate again when the schema changes: only the methods of the protocol `generated` are replaced. Move a method to another protocol to keep your own version, and do not add instance variables to the generated classes, since they are reset.
 The generated code needs only the group `Schema`, not the generator.

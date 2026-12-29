@@ -355,6 +355,24 @@ DLSchemaTest >> testStructuralErrorDoesNotHideTheOthers [
 		equals: #( 'Rule 2: type has 0 base but expects one' 'Rule 6: entity A has the unknown value type zed' )
 ]
 
+{ #category : 'tests - texts of values' }
+DLSchemaTest >> testTextOfNumberHasNoExponent [
+
+	| schema |
+	schema := DLSchema fromString: self librarySchemaSource.
+	#( '10' '-3' '4.5' '0.00001' '-0.00001' '100000000000000000000.0' ) do: [ :each |
+		self assert: (schema textOf: (schema valueOf: each as: 'number') as: 'number') equals: each ]
+]
+
+{ #category : 'tests - texts of values' }
+DLSchemaTest >> testTextOfNumberIsTheOneOfTheChoice [
+	"1.5 is not one of the choices."
+
+	| schema |
+	schema := DLSchema fromString: '(schema: s (root: A) (entity: A (key: a) (value: rate)) (type: rate (base: number) (choice: 1.50) (choice: 2.50)))'.
+	self assert: (schema textOf: 1.5 as: 'rate') equals: '1.50'
+]
+
 { #category : 'tests' }
 DLSchemaTest >> testTypeAcceptsOnlyOneBase [
 

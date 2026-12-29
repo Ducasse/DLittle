@@ -1,9 +1,9 @@
 "
-I describe the class that `DLDomainGenerator` generates for an entity: its name, its instance variables, and the source of its methods. I also write the method of the importer that creates its instances. I do not install anything.
+I describe the class that `DLDomainGenerator` generates for an entity: its name, its instance variables, and the source of its methods. I also write the method of the importer that creates its instances, and the one of the exporter that writes them. I do not install anything.
 
 ## Usage
 
-`DLDomainGenerator>>classModels` creates me. The generator asks me for `className`, `slotNames`, `methodSources` and `importSource`, and I ask it for the names and for the schema.
+`DLDomainGenerator>>classModels` creates me. The generator asks me for `className`, `slotNames`, `methodSources`, `importSource` and `exportSource`, and I ask it for the names and for the schema.
 
 ## Implementation Notes
 
@@ -68,6 +68,20 @@ DLDomainClassModel >> entity [
 DLDomainClassModel >> entityOf: aContainment [
 
 	^ generator schema entityNamed: aContainment entityName
+]
+
+{ #category : 'export methods' }
+DLDomainClassModel >> exportSource [
+	"Answer the source of the exporter method that turns one of my instances into a node."
+
+	^ String streamContents: [ :stream |
+			  stream << (generator exportSelectorOf: entity); << ' anObject'; cr; cr; tab; << '| node |'; cr; tab.
+			  stream << 'node := '.
+			  self writeNodeOf: entity from: 'anObject ' , (entity hasValue ifTrue: [ self valueSlotName ] ifFalse: [ '' ]) on: stream.
+			  stream << '.'; cr.
+			  entity containments do: [ :each | self writeExportOf: each on: stream ].
+			  entity isOpen ifTrue: [ stream tab; << 'self addExtras: anObject properties to: node.'; cr ].
+			  stream tab; << '^ node' ]
 ]
 
 { #category : 'domain methods' }
@@ -216,12 +230,51 @@ DLDomainClassModel >> writeDefinitionOn: aStream [
 	aStream tab; << 'self define: object as: '; print: entity name; << ' for: aNode.'; cr
 ]
 
+{ #category : 'export methods' }
+DLDomainClassModel >> writeExportOf: aContainment on: aStream [
+	"Write the statement that adds to the node the children held in one instance variable."
+
+	| child |
+	child := self entityOf: aContainment.
+	aStream tab; << 'anObject '; << (generator slotNameOf: aContainment).
+	aContainment isCollection
+		ifTrue: [ aStream << ' do: [ :each |' ]
+		ifFalse: [ aStream << ((self isFlag: child) ifTrue: [ ' ifTrue: [' ] ifFalse: [ ' ifNotNil: [ :each |' ]) ].
+	aStream << ' node addPairToRest: ('.
+	(generator hasClass: child)
+		ifTrue: [ aStream << 'self '; << (generator exportSelectorOf: child); << ' each' ]
+		ifFalse: [ self writeNodeOf: child from: 'each' on: aStream ].
+	aStream << ') ].'; cr
+]
+
 { #category : 'import methods' }
 DLDomainClassModel >> writeExtraOn: aStream [
 
 	aStream cr; tab; tab; << '(#( '.
 	entity containments do: [ :each | aStream print: (self entityOf: each) key; space ].
 	aStream << ') includes: child key) ifFalse: [ object properties at: child key put: child ]'
+]
+
+{ #category : 'export methods' }
+DLDomainClassModel >> writeNodeOf: anEntity from: aString on: aStream [
+	"Write the expression that creates the node of anEntity, whose value is held by the expression aString."
+
+	aStream << 'self nodeFor: '; print: anEntity key.
+	anEntity hasValue ifFalse: [ ^ self ].
+	aStream << ' value: '.
+	self writeTextOf: anEntity from: aString on: aStream
+]
+
+{ #category : 'export methods' }
+DLDomainClassModel >> writeTextOf: anEntity from: aString on: aStream [
+	"A reference holds an object: follow it to the value that has a type."
+
+	| referred |
+	anEntity isReference ifFalse: [
+			aStream << aString; << ' as: '; print: anEntity valueType.
+			^ self ].
+	referred := generator schema entityNamed: anEntity referredEntityName.
+	self writeTextOf: referred from: aString , ' ' , (generator valueSlotNameOf: referred) on: aStream
 ]
 
 { #category : 'import methods' }

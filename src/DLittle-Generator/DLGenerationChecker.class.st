@@ -17,6 +17,7 @@ DLGenerationChecker exampleCollision
 
 - I am not a part of `DLSchemaChecker`, which tells whether a schema is correct. My problems matter only to generate code: someone who only validates documents must not get an error about instance variables.
 - My answer does not depend only on the schema. The same schema may have a problem with some names or some prefix, and none with others.
+- I report the entities whose values refer to each other in a circle: their objects have no text, so they could not be exported.
 - I propose a renaming but never apply it: only the user knows a good name.
 
 ## Usage
@@ -68,19 +69,39 @@ DLGenerationChecker >> check: aGenerator [
 	generator packageName ifNil: [ ^ #( 'there is no package name' ) ].
 	self
 		checkRenamedEntities;
+		checkCircularReferences;
 		checkClassNames;
 		checkImportSelectors;
+		checkExportSelectors;
 		checkSlots.
 	^ problems
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> checkCircularReferences [
+	"The exporter writes a reference with the value of its target, which must end with a text."
+
+	generator schema entities do: [ :each |
+		(self circleFrom: each) ifNotEmpty: [ :circle | self reportCircle: circle ] ]
 ]
 
 { #category : 'checking' }
 DLGenerationChecker >> checkClassNames [
 
 	| names |
-	names := (generator classModels collect: [ :each | each className ]) , { generator importerName }.
+	names := (generator classModels collect: [ :each | each className ]) , { generator importerName. generator exporterName }.
 	(self duplicatesIn: names) do: [ :each | self addProblem: 'two classes would be named ' , each ].
 	names asSet do: [ :each | self checkPackageOfClassNamed: each ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> checkExportSelectors [
+
+	generator classModels do: [ :each |
+		| selector |
+		selector := generator exportSelectorOf: each entity.
+		(DLExporter includesSelector: selector asSymbol) ifTrue: [
+			self addProblem: 'the export method ' , selector , ' would override the one of DLExporter' ] ]
 ]
 
 { #category : 'checking' }
@@ -123,6 +144,21 @@ DLGenerationChecker >> checkSlotsOf: aModel [
 	(self duplicatesIn: names) do: [ :each | self reportCollisionOf: each in: aModel ].
 	names asSet do: [ :each |
 		(self isValidSlotName: each) ifFalse: [ self addProblem: each , ' cannot be an instance variable of ' , aModel className ] ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> circleFrom: anEntity [
+	"Answer the entities met by following the references from anEntity back to it, empty when they do not come back."
+
+	| circle current |
+	circle := OrderedCollection new.
+	current := anEntity.
+	[ current isReference and: [ (circle includes: current) not ] ] whileTrue: [
+			circle add: current.
+			current := generator schema entityNamed: current referredEntityName ].
+	^ current = anEntity
+		  ifTrue: [ circle ]
+		  ifFalse: [ #( ) ]
 ]
 
 { #category : 'reporting' }
@@ -174,6 +210,14 @@ DLGenerationChecker >> renamingOf: aString in: aModel [
 	^ entities
 		  ifEmpty: [ 'nameValueOf: ' , aModel entity name printString , ' as: ''...''' ]
 		  ifNotEmpty: [ 'nameSlotOf: ' , entities last name printString , ' as: ''...''' ]
+]
+
+{ #category : 'checking' }
+DLGenerationChecker >> reportCircle: entities [
+
+	self addProblem: (String streamContents: [ :stream |
+			 stream << 'the value of ' << entities first name << ' has no text: '.
+			 entities do: [ :each | stream << each name << ' refers to ' << each referredEntityName ] separatedBy: [ stream << ', ' ] ])
 ]
 
 { #category : 'checking' }
