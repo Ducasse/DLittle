@@ -225,10 +225,6 @@ The names come from the keys of the schema. The exporter writes only what the do
 You can generate again when the schema changes: only the methods of the protocol `generated` are replaced. Move a method to another protocol to keep your own version, and do not add instance variables to the generated classes, since they are reset.
 The generated code needs only the group `Schema`, not the generator.
 
-----
-The best way to predict the future is to do it.
-Talking less doing more. stephane.ducasse@inria.fr
-
 ## Editing documents
 
 The package `DLittle-UI` contains a generic editor. It interprets the schema: there is no class to generate and no user interface to write.
@@ -263,3 +259,7 @@ BkCollection instanceTemeraire authors first series first books.
 
 DLDocumentPresenter openFile: 'books.dl' asFileReference schema: BkCollection schema.
 ```
+
+----
+The best way to predict the future is to do it.
+Talking less doing more. stephane.ducasse@inria.fr
