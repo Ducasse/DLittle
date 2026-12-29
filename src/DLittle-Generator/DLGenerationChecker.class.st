@@ -143,7 +143,10 @@ DLGenerationChecker >> checkSlotsOf: aModel [
 	names := aModel slotNames.
 	(self duplicatesIn: names) do: [ :each | self reportCollisionOf: each in: aModel ].
 	names asSet do: [ :each |
-		(self isValidSlotName: each) ifFalse: [ self addProblem: each , ' cannot be an instance variable of ' , aModel className ] ]
+		(self isValidSlotName: each) ifFalse: [ self addProblem: each , ' cannot be an instance variable of ' , aModel className ] ].
+	aModel sharingMethodNames select: [ :each | names includes: each ] thenDo: [ :each |
+		self addProblem: aModel className , ' would have an instance variable and a computed method named ' , each
+			, ': rename the variable with nameSlotOf:as: or nameValueOf:as:' ]
 ]
 
 { #category : 'checking' }
@@ -198,15 +201,23 @@ DLGenerationChecker >> originsOf: aString in: aModel [
 	(self isValueOf: aModel namedAs: aString) ifTrue: [ origins add: 'the value of ' , aModel entity name ].
 	origins addAll: ((aModel entitiesInSlot: aString) collect: [ :each | self describe: each ]).
 	(aModel entity isOpen and: [ aString = 'properties' ]) ifTrue: [ origins add: 'the undeclared children' ].
+	origins addAll: ((self ownersOf: aModel namedAs: aString) collect: [ :each | 'the ' , each name , ' nodes that refer to it' ]).
 	^ origins
 ]
 
-{ #category : 'checking' }
+{ #category : 'reporting' }
+DLGenerationChecker >> ownersOf: aModel namedAs: aString [
+	"Answer the entities that the class of aModel knows under the name aString because of sharedBy:."
+
+	^ aModel sharingOwners select: [ :each | (generator backLinkNameOf: each) = aString ]
+]
+
+{ #category : 'reporting' }
 DLGenerationChecker >> renamingOf: aString in: aModel [
-	"Answer the message that removes the collision by renaming a contained entity, or the value when there is none."
+	"Answer the message that removes the collision by renaming a contained entity or one that shares its children, or the value when there is none."
 
 	| entities |
-	entities := aModel entitiesInSlot: aString.
+	entities := (aModel entitiesInSlot: aString) , (self ownersOf: aModel namedAs: aString).
 	^ entities
 		  ifEmpty: [ 'nameValueOf: ' , aModel entity name printString , ' as: ''...''' ]
 		  ifNotEmpty: [ 'nameSlotOf: ' , entities last name printString , ' as: ''...''' ]

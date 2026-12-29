@@ -27,6 +27,19 @@ DLDomainGeneratorTest >> assertRoundTripOf: aString with: aGenerator [
 ]
 
 { #category : 'helpers' }
+DLDomainGeneratorTest >> collaborationDocumentSource [
+
+	^ self sharedAuthorsDocumentSource copyReplaceAll: '(authors:' with: '(collaboration:'
+]
+
+{ #category : 'helpers' }
+DLDomainGeneratorTest >> collaborationSchemaSource [
+	"The schema with shared series, where the group of authors has a good name: the variables are named after its key."
+
+	^ (self sharedSeriesSchemaSource copyReplaceAll: 'Authors' with: 'Collaboration') copyReplaceAll: '(key: authors)' with: '(key: collaboration)'
+]
+
+{ #category : 'helpers' }
 DLDomainGeneratorTest >> exporterOf: aGenerator [
 
 	^ (aGenerator environment at: aGenerator exporterName asSymbol) new
@@ -75,6 +88,53 @@ DLDomainGeneratorTest >> testAliasIsExportedAsItsValue [
 		as: '(author: Aldiss (books: b (title: A (read: false) (style: SF) (price: 1))))'
 ]
 
+{ #category : 'tests - sharing' }
+DLDomainGeneratorTest >> testAllSeriesContainTheSharedOnes [
+
+	| library king |
+	library := self import: self collaborationDocumentSource withSchema: self collaborationSchemaSource.
+	king := library authors first.
+	self assert: (king allSeries collect: [ :each | each serie ] as: Array) equals: #( 'books' 'The Talisman' ).
+	self assert: king allSeries last identicalTo: library collaborations first series first
+]
+
+{ #category : 'tests - sharing' }
+DLDomainGeneratorTest >> testAuthorKnowsItsCollaborations [
+
+	| library |
+	library := self import: self collaborationDocumentSource withSchema: self collaborationSchemaSource.
+	self assert: library authors first collaborations asArray equals: library collaborations asArray.
+	self assert: library authors second collaborations asArray equals: library collaborations asArray
+]
+
+{ #category : 'tests - sharing' }
+DLDomainGeneratorTest >> testAuthorNamedTwiceHasTheSharedSeriesOnce [
+
+	| author |
+	author := (self
+		          import: '(library: mine (author: King) (collaboration: (author: King) (author: King) (serie: S (title: A (number: 1) (price: 1) (read: true)))))'
+		          withSchema: self collaborationSchemaSource) authors first.
+	self assert: author allSeries size equals: 1
+]
+
+{ #category : 'tests - sharing' }
+DLDomainGeneratorTest >> testAuthorWithoutCollaborationHasOnlyItsSeries [
+
+	| author |
+	author := (self import: '(library: mine (author: Aldiss (serie: Helliconia (title: A (number: 1) (price: 1) (read: true)))))' withSchema: self collaborationSchemaSource) authors first.
+	self assertEmpty: author collaborations.
+	self assert: author allSeries asArray equals: author series asArray
+]
+
+{ #category : 'tests - problems' }
+DLDomainGeneratorTest >> testBackLinkCollidingWithTheValueIsReported [
+
+	| generator |
+	generator := self generatorFor: self collaborationSchemaSource.
+	generator nameSlotOf: 'Collaboration' as: 'author'.
+	self assert: generator problems asArray equals: #( 'LibAuthor would have several instance variables named author, for the value of Author and the Collaboration nodes that refer to it: rename one of them, for example with nameSlotOf: ''Collaboration'' as: ''...''' )
+]
+
 { #category : 'tests - import' }
 DLDomainGeneratorTest >> testBookOfTheImporterComment [
 	"The book shown in the class comment of DLImporter."
@@ -114,6 +174,43 @@ DLDomainGeneratorTest >> testCollidingSlotNamesAreReported [
 	"The plural of the key author is the key of Authors."
 
 	self assert: (self generatorFor: self sharedAuthorsSchemaSource) problems asArray equals: #( 'LibLibrary would have several instance variables named authors, for Author (key author) and Authors (key authors): rename one of them, for example with nameSlotOf: ''Authors'' as: ''...''' )
+]
+
+{ #category : 'tests - problems' }
+DLDomainGeneratorTest >> testComputedMethodCollidingWithAVariableIsReported [
+
+	| generator |
+	generator := self generatorFor: self collaborationSchemaSource.
+	generator nameValueOf: 'Author' as: 'allSeries'.
+	self assert: generator problems asArray equals: #( 'LibAuthor would have an instance variable and a computed method named allSeries: rename the variable with nameSlotOf:as: or nameValueOf:as:' )
+]
+
+{ #category : 'tests - sharing' }
+DLDomainGeneratorTest >> testEachReferenceSharesItsOwnChildren [
+	"A comic has one writer, who shares its text when there is one, and artists, who share its drawings. The reference to a writer has a child, so it has a class."
+
+	| shop moore gibbons |
+	shop := self
+		        import: '(shop: mine (person: Moore) (person: Gibbons)
+			(comic: Watchmen (writer: Moore (role: script)) (artist: Gibbons) (text: T) (drawing: D1) (drawing: D2))
+			(comic: Mute (writer: Moore (role: idea)) (artist: Gibbons) (drawing: D3)))'
+		        withSchema: '(schema: s (root: Shop)
+			(entity: Shop (key: shop) (value: string) (contains: Person (occurs: zeroOrMore)) (contains: Comic (occurs: zeroOrMore)))
+			(entity: Person (key: person) (value: string) (contains: Text (occurs: zeroOrMore)) (contains: Drawing (occurs: zeroOrMore)))
+			(entity: Comic (key: comic) (value: string) (contains: Writer) (contains: Artist (occurs: oneOrMore))
+				(contains: Text (occurs: optional) (sharedBy: Writer)) (contains: Drawing (occurs: zeroOrMore) (sharedBy: Artist)))
+			(entity: Writer (key: writer) (refers: Person) (contains: Role))
+			(entity: Role (key: role) (value: string))
+			(entity: Artist (key: artist) (refers: Person))
+			(entity: Text (key: text) (value: string))
+			(entity: Drawing (key: drawing) (value: string)))'.
+	moore := shop persons first.
+	gibbons := shop persons second.
+	self assert: moore comics size equals: 2.
+	self assert: moore allTexts asArray equals: #( 'T' ).
+	self assertEmpty: moore allDrawings.
+	self assertEmpty: gibbons allTexts.
+	self assert: gibbons allDrawings asArray equals: #( 'D1' 'D2' 'D3' )
 ]
 
 { #category : 'tests - errors' }
@@ -371,6 +468,21 @@ DLDomainGeneratorTest >> testSharedAuthorsAreExportedAsReferences [
 	generator := self generatorFor: self sharedAuthorsSchemaSource.
 	generator nameSlotOf: 'Authors' as: 'collaborations'.
 	self assertRoundTripOf: self sharedAuthorsDocumentSource with: generator
+]
+
+{ #category : 'tests - sharing' }
+DLDomainGeneratorTest >> testSharedChildrenAreExportedOnce [
+
+	self assertRoundTripOf: self collaborationDocumentSource with: (self generatorFor: self collaborationSchemaSource)
+]
+
+{ #category : 'tests - sharing' }
+DLDomainGeneratorTest >> testSharedSeriesAreNotAddedToTheSeries [
+
+	| king |
+	king := (self import: self collaborationDocumentSource withSchema: self collaborationSchemaSource) authors first.
+	king allSeries.
+	self assert: (king series collect: [ :each | each serie ] as: Array) equals: #( 'books' )
 ]
 
 { #category : 'tests - names' }

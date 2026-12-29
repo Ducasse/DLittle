@@ -104,6 +104,7 @@ A schema declares the entities of a document, the key that introduces each of th
 - `occurs:` is `one` (the default), `optional`, `zeroOrMore` or `oneOrMore`.
 - The built-in types are `string`, `number`, `boolean` and `name`. A declared `type:` restricts one of them with choices, or adds aliases such as `yes` for `true`.
 - `(refers: Entity)`, used instead of `(value: ...)`, declares a reference to another node of the document.
+- `(sharedBy: Reference)`, below a `contains:`, says that the children also belong to the nodes that the references beside them designate (see [Sharing children](#sharing-children)).
 - `(open: true)` lets an entity accept keys that are not declared.
 
 With this schema in the string `schemaSource`:
@@ -177,6 +178,45 @@ answers:
 ```
 
 It validates the document too, so an object without a mandatory child is not written. The document is equivalent to the imported one but not always identical: aliases are replaced by their values, and the children follow the order of the schema.
+
+### Sharing children
+
+Several authors can sign a series together. The series is written once, in the collaboration, and `sharedBy:` says that it belongs to each of the authors:
+
+```
+(schema: shelf
+	(root: Library)
+	(entity: Library (key: library) (value: string)
+		(contains: Author (occurs: zeroOrMore))
+		(contains: Collaboration (occurs: zeroOrMore)))
+	(entity: Author (key: author) (value: string)
+		(contains: Serie (occurs: zeroOrMore)))
+	(entity: Collaboration (key: collaboration)
+		(contains: AuthorRef (occurs: oneOrMore))
+		(contains: Serie (occurs: oneOrMore) (sharedBy: AuthorRef)))
+	(entity: AuthorRef (key: author) (refers: Author))
+	(entity: Serie (key: serie) (value: string)))
+```
+
+An author then knows its collaborations, and `allSeries` answers the shared series too:
+
+```smalltalk
+| library king |
+library := LibShelfImporter new importString: '(library: mine
+	(author: King, Stephen (serie: The Dark Tower))
+	(author: Straub, Peter)
+	(collaboration: (author: King, Stephen) (author: Straub, Peter)
+		(serie: The Talisman)))'.
+
+king := library authors first.
+king series asArray. "#('The Dark Tower')"
+king collaborations size. "1"
+king allSeries asArray. "#('The Dark Tower' 'The Talisman')"
+```
+
+The names come from the keys of the schema. The exporter writes only what the document contained, so `The Talisman` is written once.
+
+### Generating again
 
 You can generate again when the schema changes: only the methods of the protocol `generated` are replaced. Move a method to another protocol to keep your own version, and do not add instance variables to the generated classes, since they are reset.
 The generated code needs only the group `Schema`, not the generator.

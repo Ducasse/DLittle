@@ -9,6 +9,7 @@ I generate the domain classes of a DLittle schema, a `DLImporter` that creates t
 | zeroOrMore, oneOrMore | a collection with a plural name |
 | flag | a boolean |
 | refers | the object itself |
+| sharedBy | in the referred class, a collection of the objects that share their children, and a method such as `allSeries` |
 | open | a dictionary `properties` from keys to `DLList` |
 
 ## Examples
@@ -21,6 +22,7 @@ DLDomainGenerator instanceLibrary problems
 
 - I generate ordinary classes and methods instead of interpreting the schema, so that the domain can be read, extended and committed.
 - The names that do not suit the domain are changed in me, with `nameValueOf:as:` and `nameSlotOf:as:`, and not in the schema: a schema describes data and does not know about classes.
+- What is written in the document is stored in the variables of its class. The shared children are computed, so that the exporter writes them once.
 - Names are never made unique automatically. When two of them collide, `DLGenerationChecker` reports it, `problems` answers it, and I generate nothing.
 
 ## Usage
@@ -59,6 +61,13 @@ DLDomainGenerator class >> instanceLibrary [
 		  packageName: 'DLittle-Generated-Library';
 		  prefix: 'Lib';
 		  yourself
+]
+
+{ #category : 'naming' }
+DLDomainGenerator >> backLinkNameOf: anEntity [
+	"Name the variable that holds the objects of anEntity in the objects they share their children with. It is the name of a collection of anEntity."
+
+	^ slotNames at: anEntity name ifAbsent: [ self pluralOf: (self variableNameFrom: anEntity key) ]
 ]
 
 { #category : 'generating' }
@@ -297,6 +306,23 @@ DLDomainGenerator >> schemaSource: aString [
 
 	schemaSource := (aString copyReplaceAll: String crlf with: String cr) copyReplaceAll: String lf with: String cr.
 	schema := DLSchema fromString: schemaSource
+]
+
+{ #category : 'naming' }
+DLDomainGenerator >> sharingMethodNameOf: aContainment [
+	"Name the method that answers the children of aContainment together with the shared ones: allSeries for series."
+
+	^ 'all' , (self slotNameOf: aContainment) capitalized
+]
+
+{ #category : 'accessing' }
+DLDomainGenerator >> sharingsWith: anEntity [
+	"Answer associations from an entity to one of its containments, whose children also belong to the nodes of anEntity because of sharedBy:."
+
+	^ schema entities flatCollect: [ :owner |
+		  owner containments
+			  select: [ :each | each isShared and: [ (schema entityNamed: each sharingEntityName) referredEntityName = anEntity name ] ]
+			  thenCollect: [ :each | owner -> each ] ]
 ]
 
 { #category : 'naming' }
