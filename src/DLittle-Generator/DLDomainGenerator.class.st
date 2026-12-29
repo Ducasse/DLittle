@@ -142,6 +142,7 @@ DLDomainGenerator >> generate [
 	models := self classModels.
 	models do: [ :each | self installClassNamed: each className superclass: Object slots: each slotNames comment: each comment ].
 	models do: [ :each | self compileAll: each methodSources in: (self environment at: each className asSymbol) ].
+	self compileAll: self rootClassSources in: (self environment at: self rootClassName asSymbol) class.
 	importer := self generateClassNamed: self importerName superclass: DLImporter comment: self importerComment sources: self importerSources.
 	self generateClassNamed: self exporterName superclass: DLExporter comment: self exporterComment sources: self exporterSources.
 	^ importer
@@ -149,12 +150,12 @@ DLDomainGenerator >> generate [
 
 { #category : 'generating' }
 DLDomainGenerator >> generateClassNamed: aString superclass: aClass comment: aComment sources: associations [
-	"Generate the importer or the exporter: both know the schema. The domain classes are already installed."
+	"Generate the importer or the exporter: both ask the class of the root for the schema. The domain classes are already installed."
 
 	| class |
 	class := self installClassNamed: aString superclass: aClass slots: #( ) comment: aComment.
 	self compileAll: associations in: class.
-	self compileAll: { (#schemaSource -> ('schemaSource' , String cr , String cr , String tab , '^ ' , schemaSource printString)) } in: class class.
+	self compileAll: { (#schemaSource -> ('schemaSource' , String cr , String cr , String tab , '^ ' , self rootClassName , ' schemaSource')) } in: class class.
 	^ class
 ]
 
@@ -291,6 +292,21 @@ DLDomainGenerator >> renamedEntityNames [
 	"Answer the names of the entities given to nameValueOf:as: and nameSlotOf:as:. They may not be in the schema."
 
 	^ (valueNames keys , slotNames keys) asSet
+]
+
+{ #category : 'private' }
+DLDomainGenerator >> rootClassName [
+
+	^ self classNameOf: schema rootEntity
+]
+
+{ #category : 'private' }
+DLDomainGenerator >> rootClassSources [
+	"The class of the root represents a whole document: it is the one to ask for the schema."
+
+	^ {
+		  (#schemaSource -> ('schemaSource' , String cr , String cr , String tab , '^ ' , schemaSource printString)).
+		  (#schema -> ('schema' , String cr , String cr , String tab , '^ DLSchema fromString: self schemaSource')) }
 ]
 
 { #category : 'accessing' }

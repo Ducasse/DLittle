@@ -13,6 +13,7 @@ DLittle can:
 - parse such documents into a tree,
 - validate them against a schema, itself written in DLittle,
 - generate Pharo classes from a schema, import documents as instances of these classes, and export the instances as documents.
+- edit and search any document that has a schema, or a schema itself, with a generic tool.
 
 ## The language
 
@@ -57,6 +58,8 @@ By default everything is loaded. To load less, use one of these groups:
 | `Core` | the parser and the tree |
 | `Schema` | `Core`, schemas, validation and the superclasses of the importers and exporters |
 | `Generator` | `Schema` and the generator of domain classes |
+| `UI` | `Schema` and the generic editor |
+| `Books` | `Schema` and the classes of a collection of books |
 | `Tests` | all the tests, and the packages they need |
 
 ## Parsing
@@ -225,3 +228,38 @@ The generated code needs only the group `Schema`, not the generator.
 ----
 The best way to predict the future is to do it.
 Talking less doing more. stephane.ducasse@inria.fr
+
+## Editing documents
+
+The package `DLittle-UI` contains a generic editor. It interprets the schema: there is no class to generate and no user interface to write.
+
+```smalltalk
+DLDocumentPresenter
+	openFile: 'books.dl' asFileReference
+	schema: (DLSchema fromString: 'books-schema.dl' asFileReference contents).
+```
+
+- The table lists the nodes of an entity, and the search looks in all their fields. The tree shows the whole document.
+- The form follows the schema: a check box for a flag, a list for a type with choices or for a reference, and a text otherwise.
+- Renaming a node that has an identity renames the references to it.
+- A document with mistakes can be opened. Its problems are listed, and selecting one shows the node to fix.
+- Saving writes the document again: its data is kept, but not its blank lines and indentation.
+
+A schema is a DLittle document too, so the same tool edits it:
+
+```smalltalk
+DLDocumentPresenter openSchemaFile: 'books-schema.dl' asFileReference.
+```
+
+Try `DLDocumentPresenter exampleLibrary` and `DLDocumentPresenter exampleLibrarySchema`. To consult a document without editing it, open a `DLCollectionPresenter`.
+
+## An example: a collection of books
+
+The package `DLittle-Books` contains the classes generated from the schema of a real collection. The class of the root answers the schema:
+
+```smalltalk
+BkCollection schema.
+BkCollection instanceTemeraire authors first series first books.
+
+DLDocumentPresenter openFile: 'books.dl' asFileReference schema: BkCollection schema.
+```

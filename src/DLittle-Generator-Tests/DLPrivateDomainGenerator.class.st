@@ -30,7 +30,7 @@ DLPrivateDomainGenerator >> initialize [
 	packageName := 'DLittle-Generated-Fixture'.
 	environment := SystemEnvironment new.
 	environment codeChangeAnnouncer: SystemAnnouncer new.
-	{ Object. FixedLayout. OrderedCollection. Dictionary } do: [ :each | environment at: each name put: each ]
+	{ Object. FixedLayout. OrderedCollection. Dictionary. DLSchema } do: [ :each | environment at: each name put: each ]
 ]
 
 { #category : 'installing' }

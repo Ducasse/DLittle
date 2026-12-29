@@ -44,10 +44,16 @@ BaselineOfDLittle >> baseline: spec [
 			spec package: 'DLittle-Schema-Tests' with: [ spec requires: #( 'DLittle-Schema' ) ].
 			spec package: 'DLittle-Generator' with: [ spec requires: #( 'DLittle-Schema' ) ].
 			spec package: 'DLittle-Generator-Tests' with: [ spec requires: #( 'DLittle-Generator' 'DLittle-Schema-Tests' ) ].
+			spec package: 'DLittle-UI' with: [ spec requires: #( 'DLittle-Schema' ) ].
+			spec package: 'DLittle-UI-Tests' with: [ spec requires: #( 'DLittle-UI' ) ].
+			spec package: 'DLittle-Books' with: [ spec requires: #( 'DLittle-Schema' ) ].
+			spec package: 'DLittle-Books-Tests' with: [ spec requires: #( 'DLittle-Books' ) ].
 
 			spec
 				group: 'Core' with: #( 'DLittle' );
 				group: 'Schema' with: #( 'DLittle-Schema' );
 				group: 'Generator' with: #( 'DLittle-Generator' );
-				group: 'Tests' with: #( 'DLittle-Tests' 'DLittle-Schema-Tests' 'DLittle-Generator-Tests' ) ]
+				group: 'UI' with: #( 'DLittle-UI' );
+				group: 'Books' with: #( 'DLittle-Books' );
+				group: 'Tests' with: #( 'DLittle-Tests' 'DLittle-Schema-Tests' 'DLittle-Generator-Tests' 'DLittle-UI-Tests' 'DLittle-Books-Tests' ) ]
 ]

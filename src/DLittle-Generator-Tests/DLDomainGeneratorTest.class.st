@@ -491,6 +491,20 @@ DLDomainGeneratorTest >> testRootCanBeMentioned [
 	self assert: author friends first author identicalTo: author
 ]
 
+{ #category : 'tests' }
+DLDomainGeneratorTest >> testRootClassKnowsTheSchema [
+	"The schema is written once: the importer and the exporter ask the root class."
+
+	| generator importer root |
+	generator := self generatorFor: self namedAuthorSchemaSource.
+	importer := generator generate.
+	root := generator environment at: (generator classNameOf: generator schema rootEntity) asSymbol.
+	self assert: root schema name equals: generator schema name.
+	self assert: importer schemaSource identicalTo: root schemaSource.
+	self assert: (generator environment at: generator exporterName asSymbol) schemaSource identicalTo: root schemaSource.
+	self deny: ((generator environment at: (generator classNameOf: generator schema entities last) asSymbol ifAbsent: [ Object ]) class includesSelector: #schemaSource)
+]
+
 { #category : 'tests - import' }
 DLDomainGeneratorTest >> testSeveralReferencesKeepTheirOrder [
 

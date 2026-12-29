@@ -417,6 +417,20 @@ DLSchema class >> problemsInNode: aNode [
 ]
 
 { #category : 'accessing' }
+DLSchema >> choicesOf: aTypeName [
+	"Answer the texts a value of this type is chosen from, aliases included, nil when the type accepts too many values to list them."
+
+	| type values |
+	type := self typeNamed: aTypeName.
+	values := type ifNil: [ #(  ) ] ifNotNil: [ type choices ].
+	(values isEmpty and: [ aTypeName = 'boolean' or: [ type isNotNil and: [ type base = 'boolean' ] ] ]) ifTrue: [ values := #( 'true' 'false' ) ].
+	values ifEmpty: [ ^ nil ].
+	^ type
+		  ifNil: [ values ]
+		  ifNotNil: [ values asArray , (type aliases collect: [ :each | each key ]) ]
+]
+
+{ #category : 'accessing' }
 DLSchema >> containmentOf: anEntity forKey: aKey [
 	"Answer the containment of anEntity whose entity is introduced by aKey, or nil."
 
