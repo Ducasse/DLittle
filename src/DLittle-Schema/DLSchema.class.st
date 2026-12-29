@@ -102,7 +102,7 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 			(contains: Contains (occurs: zeroOrMore)))
 		(entity: Key      (key: key)      (value: name))
 		(entity: Value    (key: value)    (value: name))
-		(entity: Refers   (key: refers)   (value: name))
+		(entity: Refers   (key: refers)   (refers: Entity))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (refers: Entity)
 			(contains: Occurs (occurs: optional)))
@@ -288,8 +288,8 @@ DLSchema class >> metaSource [
 	Refers:
 		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
 		document, so the values of the nodes of Entity are unique (rule 17).
-		Root and Contains use it: their value must be the name of a declared entity, and entity names are
-		unique. The generic validator checks this, so a typo such as (contains: Bok) is reported without
+		Root, Contains and Refers itself use it: their value must be the name of a declared entity, and entity
+		names are unique. The generic validator checks this, so a typo such as (contains: Bok) is reported without
 		code specific to schemas.
 
 	Contains:
@@ -329,7 +329,7 @@ DLSchema class >> metaSource [
 			(contains: Contains (occurs: zeroOrMore)))
 		(entity: Key      (key: key)      (value: name))
 		(entity: Value    (key: value)    (value: name))
-		(entity: Refers   (key: refers)   (value: name))
+		(entity: Refers   (key: refers)   (refers: Entity))
 		(entity: Open     (key: open)     (value: boolean))
 		(entity: Contains (key: contains) (refers: Entity)
 			(contains: Occurs (occurs: optional)))

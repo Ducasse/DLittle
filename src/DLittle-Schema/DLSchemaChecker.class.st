@@ -1,11 +1,11 @@
 "
-I check the rules of a schema that its self-description cannot express. The self-description declares `root:` and `contains:` with `(refers: Entity)`, so the generic validator already reports a contained entity that is not declared (`Rule 17: contains 'Bok' in entity 'Serie' refers to no Entity`) and an entity declared twice. What remains for me are names of types, which are not all nodes of the schema (built-in types), and rules about values. `DLSchema class>>problemsInNode:` adds my issues to those of the self-description, so that all of them are reported together. The structure of the schema may therefore be wrong: I skip what is missing, unknown to `contains:` or not a name, since it is already reported.
+I check the rules of a schema that its self-description cannot express. The self-description declares `root:`, `contains:` and `refers:` with `(refers: Entity)`, so the generic validator already reports an entity that is not declared (`Rule 17: contains 'Bok' in entity 'Serie' refers to no Entity`) and an entity declared twice. What remains for me are names of types, which are not all nodes of the schema (built-in types), and rules about values. `DLSchema class>>problemsInNode:` adds my issues to those of the self-description, so that all of them are reported together. The structure of the schema may therefore be wrong: I skip what is missing, not declared or not a name, since it is already reported.
 
 Each example below changes the library schema (`DLSchema librarySchemaSource`), or the schema with references of `DLSchemaTestCase>>sharedAuthorsSchemaSource`, and shows what I report.
 
-### Rule 6: references resolve
+### Rule 6: value types are declared
 
-A value type must be a built-in or a declared type, and an entity named by `refers:` must be declared. `genres` is a valid name, but no type has it:
+A value type must be a built-in or a declared type. `genres` is a valid name, but no type has it:
 
 ```
 (entity: Style (key: style) (value: genres))
@@ -193,12 +193,9 @@ DLSchemaChecker >> checkReferenceOf: anEntity [
 
 	anEntity hasValueType ifTrue: [
 		self addIssue: 'entity ' , anEntity name , ' has both a value type and a reference' rule: 17 ].
-	(self isName: anEntity referredEntityName) ifFalse: [ ^ self ].
-	(schema entityNamed: anEntity referredEntityName)
-		ifNil: [ self addIssue: 'entity ' , anEntity name , ' refers to the unknown entity ' , anEntity referredEntityName rule: 6 ]
-		ifNotNil: [ :referred |
-			referred hasValue ifFalse: [
-				self addIssue: 'entity ' , anEntity name , ' refers to ' , referred name , ' which has no value' rule: 17 ] ]
+	(schema entityNamed: anEntity referredEntityName) ifNotNil: [ :referred |
+		referred hasValue ifFalse: [
+			self addIssue: 'entity ' , anEntity name , ' refers to ' , referred name , ' which has no value' rule: 17 ] ]
 ]
 
 { #category : 'checking' }

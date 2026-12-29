@@ -186,9 +186,9 @@ DLSchemaTest >> testIncompleteDeclarationsAreReportedOnce [
 DLSchemaTest >> testInvalidNamesAreReportedOnce [
 	"They are not names, so it is useless to add that nothing has these names."
 
-	self
-		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (value: 1abc)) (entity: B (key: b) (refers: 2abc)) (type: t (base: 3abc)))')
-		equals: #( 4 ) asSet
+	| issues |
+	issues := DLSchema problemsIn: '(schema: s (root: A) (entity: A (key: a) (value: 1abc)) (entity: B (key: b) (refers: 2abc)) (type: t (base: 3abc)))'.
+	self assert: (issues collect: [ :each | each rule ] as: Array) sorted equals: #( 4 4 17 )
 ]
 
 { #category : 'tests' }
@@ -309,10 +309,13 @@ DLSchemaTest >> testReferenceDeclaration [
 
 { #category : 'tests - references' }
 DLSchemaTest >> testReferredEntityMustBeDeclared [
+	"The self-description declares Refers with (refers: Entity)."
 
+	| issues |
+	issues := DLSchema problemsIn: '(schema: s (root: A) (entity: A (key: a) (refers: Autor)))'.
 	self
-		assert: (self rulesOfSchema: '(schema: s (root: A) (entity: A (key: a) (refers: Autor)))')
-		equals: #( 6 ) asSet
+		assert: (issues collect: [ :each | each printString ] as: Array)
+		equals: #( 'Rule 17: refers ''Autor'' in entity ''A'' refers to no Entity' )
 ]
 
 { #category : 'tests - references' }
