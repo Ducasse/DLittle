@@ -37,7 +37,8 @@ Class {
 		'isOpen',
 		'containments',
 		'referredEntityName',
-		'hasIdentity'
+		'hasIdentity',
+		'comment'
 	],
 	#category : 'DLittle-Schema',
 	#package : 'DLittle-Schema'
@@ -65,6 +66,13 @@ DLEntityDeclaration >> asReference [
 	"Answer the declaration of the nodes that mention mine, with the same key and nothing but a value."
 
 	^ self class new setReferenceTo: name key: key
+]
+
+{ #category : 'accessing' }
+DLEntityDeclaration >> comment [
+	"Answer what the schema says about me, or nil when it says nothing."
+
+	^ comment
 ]
 
 { #category : 'accessing' }
@@ -120,6 +128,7 @@ DLEntityDeclaration >> initializeFrom: aNode [
 			child key = 'refers' ifTrue: [ referredEntityName := child value ].
 			child key = 'identity' ifTrue: [ hasIdentity := true ].
 			child key = 'open' ifTrue: [ isOpen := child value = 'true' ].
+			child key = 'comment' ifTrue: [ comment := self oneLine: child value ].
 			child key = 'contains' ifTrue: [ containments add: (DLContainment fromNode: child) ] ]
 ]
 
@@ -146,6 +155,13 @@ DLEntityDeclaration >> key [
 DLEntityDeclaration >> name [
 
 	^ name
+]
+
+{ #category : 'initialization' }
+DLEntityDeclaration >> oneLine: aString [
+	"A comment may be written on several lines, whose indentation belongs to the layout of the schema."
+
+	^ ' ' join: (aString lines collect: [ :each | each trimBoth ])
 ]
 
 { #category : 'printing' }

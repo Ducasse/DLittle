@@ -30,7 +30,7 @@ Node  ::= '(' Key ':' Value Node* ')'
 - `(signed)` is a flag: its key says everything.
 
 Texts need no quotes. To put `(`, `)` or `:` in a text, escape it with `\`, as in `(title: Dune \(1965\))`.
-There is no syntax for comments.
+There is no syntax for comments, but a schema can contain `(comment: ...)` nodes.
 
 ## Installation
 
@@ -111,6 +111,7 @@ A schema declares the entities of a document, the key that introduces each of th
 - `(reference)`, below a `contains:`, says that the children only mention nodes introduced elsewhere. It is the short form of `refers:` when the reference has the same key as its target and no children.
 - `(sharedBy: Entity)`, below a `contains:`, says that the children also belong to the nodes of this entity mentioned beside them (see [Sharing children](#sharing-children)).
 - `(open: true)` lets an entity accept keys that are not declared.
+- `(comment: some text)` explains the schema, an entity or a type. The class generated for an entity has this text in its class comment. In a document, declare a key of your own for comments.
 
 With this schema in the string `schemaSource`:
 

@@ -56,6 +56,21 @@ DLSchemaTestCase >> collaborationDocumentSource [
 ]
 
 { #category : 'fixtures' }
+DLSchemaTestCase >> commentedSchemaSource [
+
+	^ '(schema: library
+  (comment: My books)
+  (root: Book)
+  (entity: Book (key: title) (value: string)
+    (comment: A book that I own, or that I would like to read.)
+    (contains: Style (occurs: optional)))
+  (entity: Style (key: style) (value: genre))
+  (type: genre (base: string)
+    (comment: The shelves of my library)
+    (choice: SF) (choice: horror)))'
+]
+
+{ #category : 'fixtures' }
 DLSchemaTestCase >> libraryDocumentSource [
 
 	^ DLSchema libraryDocumentSource

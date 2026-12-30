@@ -5,6 +5,7 @@ I generate the domain classes of a DLittle schema, a `DLImporter` that creates t
 | --- | --- |
 | entity with an identity, children, open, or root | a class |
 | any other entity | an instance variable of its parent |
+| comment of an entity that has a class | a paragraph of the class comment |
 | value of an entity that has a class | an instance variable named after the key |
 | zeroOrMore, oneOrMore | a collection with a plural name |
 | flag | a boolean |

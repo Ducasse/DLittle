@@ -104,6 +104,11 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		(open: true) lets an entity accept undeclared keys; they are not checked and may appear only once.
 		Entities are closed by default.
 
+	Comment:
+		(comment: some text) explains a schema, an entity or a type to its reader. It does not change which documents
+		are valid. The generator writes the comment of an entity in the comment of its class. It is an ordinary node:
+		parentheses and colons are escaped in its text.
+
 	Types:
 		(type: name (base: builtin) (choice: ...) (alias: x (for: y))) has exactly one built-in base,
 		optional closed choices, and aliases that apply only inside this type (e.g. yes for true).
@@ -356,6 +361,11 @@ DLSchema class >> metaSource [
 		(open: true) lets an entity accept undeclared keys; they are not checked and may appear only once.
 		Entities are closed by default.
 
+	Comment:
+		(comment: some text) explains a schema, an entity or a type to its reader. It does not change which documents
+		are valid. The generator writes the comment of an entity in the comment of its class. It is an ordinary node:
+		parentheses and colons are escaped in its text.
+
 	Types:
 		(type: name (base: builtin) (choice: ...) (alias: x (for: y))) has exactly one built-in base,
 		optional closed choices, and aliases that apply only inside this type (e.g. yes for true)."
@@ -363,9 +373,11 @@ DLSchema class >> metaSource [
 	^ '(schema: dlittle
 		(root: Schema)
 		(entity: Schema   (key: schema)   (value: name)
+			(contains: Comment (occurs: optional))
 			(contains: Root)
 			(contains: Entity (occurs: oneOrMore))
 			(contains: Type   (occurs: zeroOrMore)))
+		(entity: Comment  (key: comment)  (value: string))
 		(entity: Root     (key: root)     (refers: Entity))
 		(entity: Entity   (key: entity)   (value: name) (identity)
 			(contains: Key)
@@ -373,6 +385,7 @@ DLSchema class >> metaSource [
 			(contains: Refers   (occurs: optional))
 			(contains: Identity (occurs: optional))
 			(contains: Open     (occurs: optional))
+			(contains: Comment  (occurs: optional))
 			(contains: Contains (occurs: zeroOrMore)))
 		(entity: Key      (key: key)      (value: name))
 		(entity: Value    (key: value)    (value: name))
@@ -388,6 +401,7 @@ DLSchema class >> metaSource [
 		(entity: SharedBy (key: sharedBy) (refers: Entity))
 		(entity: Type     (key: type)     (value: name)
 			(contains: Base)
+			(contains: Comment (occurs: optional))
 			(contains: Choice (occurs: zeroOrMore))
 			(contains: Alias  (occurs: zeroOrMore)))
 		(entity: Base     (key: base)     (value: name))

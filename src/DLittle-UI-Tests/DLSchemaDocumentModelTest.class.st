@@ -35,8 +35,8 @@ DLSchemaDocumentModelTest >> testCheckerIssuesAreReported [
 DLSchemaDocumentModelTest >> testMetaSchemaDescribesItself [
 
 	document := DLSchemaDocumentModel schemaSource: DLSchema metaSource.
-	self assert: document issues isEmpty.
-	self assert: (document collectionNamed: 'Entity') size equals: 17
+	self assertEmpty: document issues.
+	self assert: (document collectionNamed: 'Entity') size equals: 18
 ]
 
 { #category : 'tests' }

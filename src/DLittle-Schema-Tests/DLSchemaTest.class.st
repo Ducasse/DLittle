@@ -94,6 +94,33 @@ DLSchemaTest >> testChoiceMustBeValidForBase [
 		equals: #( 10 ) asSet
 ]
 
+{ #category : 'tests - comments' }
+DLSchemaTest >> testCommentOfAnEntity [
+
+	| schema |
+	schema := DLSchema fromString: self commentedSchemaSource.
+	self assert: (schema entityNamed: 'Book') comment equals: 'A book that I own, or that I would like to read.'.
+	self assert: (schema entityNamed: 'Style') comment isNil
+]
+
+{ #category : 'tests - comments' }
+DLSchemaTest >> testCommentOnSeveralLinesIsOneText [
+	"The indentation of the schema is not a part of the comment."
+
+	| schema |
+	schema := DLSchema fromString: '(schema: s (root: A) (entity: A (key: a)
+		(comment: first line
+			second line)))'.
+	self assert: schema rootEntity comment equals: 'first line second line'
+]
+
+{ #category : 'tests - comments' }
+DLSchemaTest >> testCommentsAreAccepted [
+	"In a schema, in an entity and in a type."
+
+	self assertEmpty: (DLSchema problemsIn: self commentedSchemaSource)
+]
+
 { #category : 'tests' }
 DLSchemaTest >> testContainedEntityMustBeDeclared [
 	"The self-description declares Contains with (refers: Entity)."
@@ -474,6 +501,14 @@ DLSchemaTest >> testTextOfNumberIsTheOneOfTheChoice [
 	| schema |
 	schema := DLSchema fromString: '(schema: s (root: A) (entity: A (key: a) (value: rate)) (type: rate (base: number) (choice: 1.50) (choice: 2.50)))'.
 	self assert: (schema textOf: 1.5 as: 'rate') equals: '1.50'
+]
+
+{ #category : 'tests - comments' }
+DLSchemaTest >> testTwoCommentsAreRejected [
+
+	self
+		assert: ((DLSchema problemsIn: '(schema: s (root: A) (entity: A (key: a) (comment: one) (comment: two)))') collect: [ :each | each rule ] as: Array)
+		equals: #( 2 )
 ]
 
 { #category : 'tests' }
