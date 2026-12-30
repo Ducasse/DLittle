@@ -23,7 +23,8 @@ BkBooksImporter >> importAuthor: aNode [
 	object author: (self valueOf: aNode as: 'string').
 	self define: object as: 'Author' for: aNode.
 	aNode restDo: [ :child |
-		child key = 'serie' ifTrue: [ object series add: (self importSerie: child) ] ].
+		child key = 'serie' ifTrue: [ object series add: (self importSerie: child) ].
+		child key = 'books' ifTrue: [ object standalone: (self importStandalone: child) ] ].
 	^ object
 ]
 
@@ -74,6 +75,17 @@ BkBooksImporter >> importSerie: aNode [
 	| object |
 	object := BkSerie new.
 	object serie: (self valueOf: aNode as: 'string').
+	aNode restDo: [ :child |
+		child key = 'title' ifTrue: [ object books add: (self importBook: child) ] ].
+	^ object
+]
+
+{ #category : 'generated' }
+BkBooksImporter >> importStandalone: aNode [
+
+	| object |
+	object := BkStandalone new.
+	object name: (self valueOf: aNode as: 'string').
 	aNode restDo: [ :child |
 		child key = 'title' ifTrue: [ object books add: (self importBook: child) ] ].
 	^ object

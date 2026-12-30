@@ -108,11 +108,11 @@ DLSchemaTestCase >> sharedAuthorsDocumentSource [
 
 	^ '(library: mine
   (author: King, Stephen
-    (serie: books
-      (title: The Shining (number: 1) (price: 8) (read: true))))
+    (serie: The Dark Tower
+      (title: The Gunslinger (number: 1) (price: 23) (read: true))))
   (author: Straub, Peter
-    (serie: books
-      (title: Ghost Story (number: 1) (price: 8) (read: false))))
+    (serie: Blue Rose
+      (title: Koko (number: 1) (price: 8) (read: false))))
   (authors:
     (author: King, Stephen)
     (author: Straub, Peter)

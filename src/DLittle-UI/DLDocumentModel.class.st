@@ -44,10 +44,10 @@ DLDocumentModel class >> libraryDocumentSource [
 
 	^ '(library: mine
   (author: King, Stephen
-    (serie: books
+    (books: individual
       (title: The Shining (number: 1) (price: 8) (read: true) (style: horror) (signed))))
   (author: Straub, Peter
-    (serie: books
+    (books: individual
       (title: Ghost Story (number: 1) (price: 8) (read: false))))
   (collaboration:
     (author: King, Stephen)
@@ -66,11 +66,14 @@ DLDocumentModel class >> librarySchemaSource [
     (contains: Author (occurs: zeroOrMore))
     (contains: Collaboration (occurs: zeroOrMore)))
   (entity: Author (key: author) (value: string) (identity)
-    (contains: Serie (occurs: zeroOrMore)))
+    (contains: Serie (occurs: zeroOrMore))
+    (contains: Standalone (occurs: optional)))
   (entity: Collaboration (key: collaboration)
     (contains: Author (occurs: oneOrMore) (reference))
     (contains: Serie (occurs: oneOrMore) (sharedBy: Author)))
   (entity: Serie (key: serie) (value: string)
+    (contains: Book (occurs: oneOrMore)))
+  (entity: Standalone (key: books) (value: string)
     (contains: Book (occurs: oneOrMore)))
   (entity: Book (key: title) (value: string)
     (contains: Number) (contains: Price) (contains: Read)

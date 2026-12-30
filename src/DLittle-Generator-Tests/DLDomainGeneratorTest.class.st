@@ -88,7 +88,7 @@ DLDomainGeneratorTest >> testAllSeriesContainTheSharedOnes [
 	| library king |
 	library := self import: self collaborationDocumentSource withSchema: self collaborationSchemaSource.
 	king := library authors first.
-	self assert: (king allSeries collect: [ :each | each serie ] as: Array) equals: #( 'books' 'The Talisman' ).
+	self assert: (king allSeries collect: [ :each | each serie ] as: Array) equals: #( 'The Dark Tower' 'The Talisman' ).
 	self assert: king allSeries last identicalTo: library collaborations first series first
 ]
 
@@ -364,7 +364,7 @@ DLDomainGeneratorTest >> testMentionedAuthorsShareSeries [
 
 	| king |
 	king := (self import: self collaborationDocumentSource withSchema: self mentionedAuthorsSchemaSource) authors first.
-	self assert: (king allSeries collect: [ :each | each serie ] as: Array) equals: #( 'books' 'The Talisman' )
+	self assert: (king allSeries collect: [ :each | each serie ] as: Array) equals: #( 'The Dark Tower' 'The Talisman' )
 ]
 
 { #category : 'tests - mentions' }
@@ -539,7 +539,7 @@ DLDomainGeneratorTest >> testSharedSeriesAreNotAddedToTheSeries [
 	| king |
 	king := (self import: self collaborationDocumentSource withSchema: self collaborationSchemaSource) authors first.
 	king allSeries.
-	self assert: (king series collect: [ :each | each serie ] as: Array) equals: #( 'books' )
+	self assert: (king series collect: [ :each | each serie ] as: Array) equals: #( 'The Dark Tower' )
 ]
 
 { #category : 'tests - names' }

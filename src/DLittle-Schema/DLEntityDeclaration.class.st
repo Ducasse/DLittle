@@ -6,10 +6,11 @@ For example, this declaration of the library schema:
 ```
 (entity: Book (key: title) (value: string)
 	(open: true)
-	(contains: Read) (contains: Style) (contains: Price))
+	(contains: Read) (contains: Style (occurs: optional))
+	(contains: Price))
 ```
 
-says that a node with the key `title` is a book, such as `(title: Dune (read: no) (style: SF) (price: 1))`. Its value is a string, it has exactly one read, style and price, and it accepts other keys.
+says that a node with the key `title` is a book, such as `(title: Dune (read: no) (style: SF) (price: 1))`. Its value is a string, it has exactly one read, at most one style and exactly one price, and it accepts other keys.
 
 In a document, the books are the nodes with the key `title`. The second book has an extra key, `note`, which it accepts because it is open:
 
@@ -55,7 +56,8 @@ DLEntityDeclaration class >> instanceBook [
 	<sampleInstance>
 	^ self fromNode: (DLittleLParser parse: '(entity: Book (key: title) (value: string)
 		(open: true)
-		(contains: Read) (contains: Style) (contains: Price))')
+		(contains: Read) (contains: Style (occurs: optional))
+		(contains: Price))')
 ]
 
 { #category : 'converting' }

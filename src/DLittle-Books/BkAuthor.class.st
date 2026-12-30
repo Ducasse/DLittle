@@ -7,7 +7,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'author',
-		'series'
+		'series',
+		'standalone'
 	],
 	#category : 'DLittle-Books',
 	#package : 'DLittle-Books'
@@ -49,4 +50,16 @@ BkAuthor >> series [
 BkAuthor >> series: anObject [
 
 	series := anObject
+]
+
+{ #category : 'generated' }
+BkAuthor >> standalone [
+
+	^ standalone
+]
+
+{ #category : 'generated' }
+BkAuthor >> standalone: anObject [
+
+	standalone := anObject
 ]

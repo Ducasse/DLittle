@@ -21,6 +21,7 @@ BkBooksExporter >> exportAuthor: anObject [
 	| node |
 	node := self nodeFor: 'author' value: anObject author as: 'string'.
 	anObject series do: [ :each | node addPairToRest: (self exportSerie: each) ].
+	anObject standalone ifNotNil: [ :each | node addPairToRest: (self exportStandalone: each) ].
 	^ node
 ]
 
@@ -66,6 +67,15 @@ BkBooksExporter >> exportSerie: anObject [
 
 	| node |
 	node := self nodeFor: 'serie' value: anObject serie as: 'string'.
+	anObject books do: [ :each | node addPairToRest: (self exportBook: each) ].
+	^ node
+]
+
+{ #category : 'generated' }
+BkBooksExporter >> exportStandalone: anObject [
+
+	| node |
+	node := self nodeFor: 'books' value: anObject name as: 'string'.
 	anObject books do: [ :each | node addPairToRest: (self exportBook: each) ].
 	^ node
 ]

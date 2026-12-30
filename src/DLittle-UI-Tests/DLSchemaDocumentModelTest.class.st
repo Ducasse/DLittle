@@ -45,7 +45,7 @@ DLSchemaDocumentModelTest >> testOccursIsChosen [
 	| contains |
 	contains := (self entityNamed: 'Library') children first.
 	self assert: (contains fieldLabeled: 'occurs') choices asArray equals: #( 'one' 'optional' 'zeroOrMore' 'oneOrMore' ).
-	self assert: (contains fieldLabeled: 'sharedBy') choices size equals: 10
+	self assert: (contains fieldLabeled: 'sharedBy') choices size equals: 11
 ]
 
 { #category : 'tests' }
@@ -62,6 +62,6 @@ DLSchemaDocumentModelTest >> testRenamingAnEntityRenamesItsUses [
 DLSchemaDocumentModelTest >> testSchemaIsReadWithTheMetaSchema [
 
 	self assert: document issues isEmpty.
-	self assert: (document collectionNamed: 'Entity') size equals: 10.
+	self assert: (document collectionNamed: 'Entity') size equals: 11.
 	self assert: document collectionNames asArray equals: #( 'Entity' 'Contains' 'Type' 'Alias' )
 ]

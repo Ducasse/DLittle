@@ -103,7 +103,7 @@ DLCollectionPresenterTest >> testWorksOnASchema [
 
 	presenter model: DLSchemaDocumentModel instanceLibrarySchema.
 	presenter showCollection: 'Entity'.
-	self assert: presenter shownNodes size equals: 10.
+	self assert: presenter shownNodes size equals: 11.
 	presenter searchInput text: 'boo'.
-	self assert: (presenter shownNodes collect: [ :each | each value ] as: Array) equals: #( 'Book' 'Read' )
+	self assert: (presenter shownNodes collect: [ :each | each value ] as: Array) equals: #( 'Standalone' 'Book' 'Read' )
 ]

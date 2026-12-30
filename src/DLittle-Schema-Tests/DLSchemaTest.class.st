@@ -251,7 +251,7 @@ DLSchemaTest >> testIssuesOfTheCheckerComment [
 		assert: (self issuesOf: self librarySchemaSource replacing: '(choice: SF) (choice: fantaisie)' with: '(choice: SF) (choice: fantaisie) (alias: scifi (for: SciFi))')
 		equals: #( 'Rule 10: alias scifi of type genre stands for ''SciFi'' which is not a valid value of the type' ).
 	self
-		assert: (self issuesOf: self librarySchemaSource replacing: '(contains: Read) (contains: Style) (contains: Price))' with: '(contains: Read) (contains: Style) (contains: Price) (contains: Cost)) (entity: Cost (key: price) (value: number))')
+		assert: (self issuesOf: self librarySchemaSource replacing: '(contains: Price))' with: '(contains: Price) (contains: Cost)) (entity: Cost (key: price) (value: number))')
 		equals: #( 'Rule 11: entity Book contains two entities with the key price' ).
 	self
 		assert: (self issuesOf: self sharedAuthorsSchemaSource replacing: '(refers: Author)' with: '(value: string) (refers: Author)')
@@ -363,8 +363,8 @@ DLSchemaTest >> testReferredEntityMustHaveAnIdentity [
 	self
 		assert: (self
 				 issuesOf: self librarySchemaSource
-				 replacing: '(contains: Read) (contains: Style) (contains: Price))'
-				 with: '(contains: Read) (contains: Style) (contains: Price) (contains: Favourite (occurs: optional))) (entity: Favourite (key: favourite) (refers: Style))')
+				 replacing: '(contains: Price))'
+				 with: '(contains: Price) (contains: Favourite (occurs: optional))) (entity: Favourite (key: favourite) (refers: Style))')
 		equals: #( 'Rule 17: entity Favourite refers to Style which has no identity' )
 ]
 

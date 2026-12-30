@@ -61,6 +61,21 @@ DLDocumentValidatorTest >> testAliasIsAccepted [
 ]
 
 { #category : 'tests' }
+DLDocumentValidatorTest >> testBookWithoutStyleIsValid [
+	"The first listing of the paper: Style is optional, format, number and comments are extras of an open entity."
+
+	| schema |
+	schema := DLSchema fromString: self librarySchemaSource.
+	self assertEmpty: (schema validateString: '(author : King, Stephen
+	(serie : The Dark Tower
+		(title : The Gunslinger (format : large) (number : 1) (price : 23) (read : true))
+		(title : The Drawing of the Three (comments : next to read) (number : 2) (price : 23) (read : false)))
+	(books : individual
+		(title : The Shining (number : 1) (price : 8) (read : false)))
+)')
+]
+
+{ #category : 'tests' }
 DLDocumentValidatorTest >> testCanonicalBooleanIsAccepted [
 
 	self assert: (self rulesOfDocument: (self bookWith: '(read: true) (style: SF) (price: 1)')) isEmpty

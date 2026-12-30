@@ -80,7 +80,7 @@ DLDocumentModelTest >> testCollectionLeavesMentionsOut [
 { #category : 'tests - collections' }
 DLDocumentModelTest >> testCollectionNames [
 
-	self assert: document collectionNames asArray equals: #( 'Author' 'Collaboration' 'Serie' 'Book' )
+	self assert: document collectionNames asArray equals: #( 'Author' 'Collaboration' 'Serie' 'Standalone' 'Book' )
 ]
 
 { #category : 'tests - collections' }
@@ -94,11 +94,11 @@ DLDocumentModelTest >> testContentsIsIndentedWithOneBookPerLine [
 
 	document := DLDocumentModel
 		            schemaSource: DLDocumentModel librarySchemaSource
-		            documentSource: '(library: mine (author: King (serie: books (title: It (number: 1) (signed)))))'.
+		            documentSource: '(library: mine (author: King (books: individual (title: It (number: 1) (signed)))))'.
 	self assert: document contents lines equals: {
 			'(library : mine'.
 			(String tab , '(author : King').
-			(String tab , String tab , '(serie : books').
+			(String tab , String tab , '(books : individual').
 			(String tab , String tab , String tab , '(title : It (number : 1) (signed)))))') }
 ]
 
@@ -176,7 +176,7 @@ DLDocumentModelTest >> testInvalidValueIsAnIssue [
 { #category : 'tests - contents' }
 DLDocumentModelTest >> testLocation [
 
-	self assert: (self nodeLabeled: 'title Ghost Story') location equals: 'Straub, Peter > books'.
+	self assert: (self nodeLabeled: 'title Ghost Story') location equals: 'Straub, Peter > individual'.
 	self assert: document root children first location equals: ''.
 	self assert: document root location equals: ''
 ]
@@ -211,7 +211,7 @@ DLDocumentModelTest >> testPath [
 
 	self
 		assert: ((self nodeLabeled: 'title Ghost Story') path collect: [ :each | each label ])
-		equals: #( 'library mine' 'author Straub, Peter' 'serie books' 'title Ghost Story' )
+		equals: #( 'library mine' 'author Straub, Peter' 'books individual' 'title Ghost Story' )
 ]
 
 { #category : 'tests - identity' }

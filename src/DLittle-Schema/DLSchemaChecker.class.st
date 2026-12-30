@@ -49,7 +49,8 @@ Two entities contained by the same entity cannot have the same key, otherwise th
 
 ```
 (entity: Book (key: title) (value: string)
-	(contains: Read) (contains: Style) (contains: Price) (contains: Cost))
+	(contains: Read) (contains: Style (occurs: optional))
+	(contains: Price) (contains: Cost))
 (entity: Price (key: price) (value: number))
 (entity: Cost (key: price) (value: number))
 ```
