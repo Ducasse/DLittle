@@ -71,7 +71,7 @@ DLDocumentValidatorTest >> testBookWithoutStyleIsValid [
 		(title : The Gunslinger (format : large) (number : 1) (price : 23) (read : true))
 		(title : The Drawing of the Three (comments : next to read) (number : 2) (price : 23) (read : false)))
 	(books : individual
-		(title : The Shining (number : 1) (price : 8) (read : false)))
+		(title : The Shining (number : 1) (price : 8) (style : horror) (read : false)))
 )')
 ]
 
@@ -110,7 +110,7 @@ DLDocumentValidatorTest >> testErrorsInSeveralBooksAreAllReported [
 
 	| issues |
 	issues := self schema validateString: '(author: Aldiss (serie: h
-		(title: A (read: no) (style: horror) (price: 1))
+		(title: A (read: no) (style: western) (price: 1))
 		(title: B (read: no) (style: SF) (price: one))))'.
 	self assert: issues size equals: 2
 ]
@@ -359,7 +359,7 @@ DLDocumentValidatorTest >> testUnexpectedValueIsRejected [
 { #category : 'tests' }
 DLDocumentValidatorTest >> testUnknownChoiceIsRejected [
 
-	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: horror) (price: 1)')) equals: #( 4 ) asSet
+	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: western) (price: 1)')) equals: #( 4 ) asSet
 ]
 
 { #category : 'tests - references' }

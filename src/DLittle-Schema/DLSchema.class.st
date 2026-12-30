@@ -271,7 +271,7 @@ DLSchema class >> librarySchemaSource [
 		(type: answer (base: boolean)
 			(alias: yes (for: true)) (alias: no (for: false)))
 		(type: genre (base: string)
-			(choice: SF) (choice: fantaisie)))'
+			(choice: SF) (choice: fantaisie) (choice: horror)))'
 ]
 
 { #category : 'private - demo' }

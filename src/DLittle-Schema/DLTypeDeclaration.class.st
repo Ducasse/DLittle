@@ -8,7 +8,7 @@ For example, the library schema declares:
 	(alias: yes (for: true)) (alias: no (for: false)))
 ```
 
-so that `(read: no)` is valid and stands for `false`. A type with choices restricts its base to a closed set, as `(type: genre (base: string) (choice: SF) (choice: fantaisie))`.
+so that `(read: no)` is valid and stands for `false`. A type with choices restricts its base to a closed set, as `(type: genre (base: string) (choice: SF) (choice: fantaisie) (choice: horror))`.
 
 In a document, `read` takes a value of this type, written with an alias or not:
 

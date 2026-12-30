@@ -35,7 +35,7 @@ A choice must be a valid value of the base, and an alias must stand for a valid 
 
 ```
 (type: genre (base: string)
-	(choice: SF) (choice: fantaisie)
+	(choice: SF) (choice: fantaisie) (choice: horror)
 	(alias: scifi (for: SciFi)))
 ```
 
