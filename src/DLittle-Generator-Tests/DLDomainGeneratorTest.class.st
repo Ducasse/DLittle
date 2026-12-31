@@ -77,9 +77,9 @@ DLDomainGeneratorTest >> namedAuthorSchemaSource [
 DLDomainGeneratorTest >> testAliasIsExportedAsItsValue [
 
 	self
-		assert: '(author: Aldiss (books: b (title: A (read: no) (style: SF) (price: 1))))'
+		assert: '(library: mine (author: Aldiss (books: b (title: A (read: no) (style: SF) (price: 1)))))'
 		isExportedBy: (self generatorFor: self librarySchemaSource)
-		as: '(author: Aldiss (books: b (title: A (read: false) (style: SF) (price: 1))))'
+		as: '(library: mine (author: Aldiss (books: b (title: A (read: false) (style: SF) (price: 1)))))'
 ]
 
 { #category : 'tests - sharing' }
@@ -133,8 +133,9 @@ DLDomainGeneratorTest >> testBackLinkCollidingWithTheValueIsReported [
 DLDomainGeneratorTest >> testBookOfTheImporterComment [
 	"The book shown in the class comment of DLImporter."
 
-	| book |
-	book := (self import: '(author: A (books: b (title: Dune (read: no) (style: SF) (price: 8))))' withSchema: self librarySchemaSource) books titles first.
+	| library book |
+	library := self import: '(library: mine (author: A (books: b (title: Dune (read: no) (style: SF) (price: 8)))))' withSchema: self librarySchemaSource.
+	book := library authors first books titles first.
 	self assert: book class name equals: #LibBook.
 	self assert: book title equals: 'Dune'.
 	self deny: book read.
@@ -260,29 +261,29 @@ DLDomainGeneratorTest >> testExportingAnEmptyTextRaisesError [
 DLDomainGeneratorTest >> testExportingAnIncompleteObjectRaisesError [
 	"A book must have a price."
 
-	| generator author |
+	| generator library |
 	generator := self generatorFor: self librarySchemaSource.
-	author := generator generate new importString: '(author: Aldiss (books: b (title: A (read: no) (style: SF) (price: 1))))'.
-	author books titles first price: nil.
-	self should: [ (self exporterOf: generator) export: author ] raise: DLDocumentError
+	library := generator generate new importString: '(library: mine (author: Aldiss (books: b (title: A (read: no) (style: SF) (price: 1)))))'.
+	library authors first books titles first price: nil.
+	self should: [ (self exporterOf: generator) export: library ] raise: DLDocumentError
 ]
 
 { #category : 'tests - export' }
 DLDomainGeneratorTest >> testExtrasAreExported [
 
 	self
-		assertRoundTripOf: '(author: Aldiss (books: b (title: A (read: false) (style: SF) (price: 1) (note: signed copy (place: Paris)))))'
+		assertRoundTripOf: '(library: mine (author: Aldiss (books: b (title: A (read: false) (style: SF) (price: 1) (note: signed copy (place: Paris))))))'
 		with: (self generatorFor: self librarySchemaSource)
 ]
 
 { #category : 'tests - import' }
 DLDomainGeneratorTest >> testExtrasAreKeptInProperties [
 
-	| author book |
-	author := self
-		          import: '(author: Aldiss (books: b (title: A (read: no) (style: SF) (price: 1) (note: signed copy (place: Paris)))))'
-		          withSchema: self librarySchemaSource.
-	book := author books titles first.
+	| library book |
+	library := self
+		           import: '(library: mine (author: Aldiss (books: b (title: A (read: no) (style: SF) (price: 1) (note: signed copy (place: Paris))))))'
+		           withSchema: self librarySchemaSource.
+	book := library authors first books titles first.
 	self assert: book properties size equals: 1.
 	self assert: (book properties at: 'note') value equals: 'signed copy'.
 	self assert: ((book properties at: 'note') pairAtKey: 'place') value equals: 'Paris'
@@ -326,10 +327,11 @@ DLDomainGeneratorTest >> testHyphensAreRemovedFromNames [
 { #category : 'tests - import' }
 DLDomainGeneratorTest >> testImportLibrary [
 
-	| author book |
-	author := self import: self libraryDocumentSource withSchema: self librarySchemaSource.
-	self assert: author class name equals: #LibAuthor.
-	self assert: author author equals: 'Aldiss / Brian'.
+	| library author book |
+	library := self import: self libraryDocumentSource withSchema: self librarySchemaSource.
+	self assert: library class name equals: #LibLibrary.
+	self assert: (library authors collect: [ :each | each author ] as: Array) equals: #( 'Aldiss / Brian' 'King, Stephen' ).
+	author := library authors first.
 	self assert: author series size equals: 1.
 	self assert: author series first titles size equals: 3.
 	book := author books titles first.
@@ -353,7 +355,7 @@ DLDomainGeneratorTest >> testInvalidDocumentIsNotImported [
 
 	| importer |
 	importer := (self generatorFor: self librarySchemaSource) generate new.
-	self should: [ importer importString: '(author: Aldiss (sere: helliconia))' ] raise: DLDocumentError
+	self should: [ importer importString: '(library: mine (author: Aldiss (sere: helliconia)))' ] raise: DLDocumentError
 ]
 
 { #category : 'tests - problems' }
@@ -414,7 +416,7 @@ DLDomainGeneratorTest >> testMethodsOfTheUserAreKept [
 DLDomainGeneratorTest >> testMissingOptionalIsNil [
 
 	| author |
-	author := self import: '(author: Aldiss)' withSchema: self librarySchemaSource.
+	author := (self import: '(library: mine (author: Aldiss))' withSchema: self librarySchemaSource) authors first.
 	self assert: author books isNil.
 	self assertEmpty: author series
 ]
@@ -561,7 +563,7 @@ DLDomainGeneratorTest >> testValueCanBeRenamed [
 	| generator |
 	generator := self generatorFor: self librarySchemaSource.
 	generator nameValueOf: 'Author' as: 'name'.
-	self assert: (generator generate new importString: self libraryDocumentSource) name equals: 'Aldiss / Brian'
+	self assert: (generator generate new importString: self libraryDocumentSource) authors first name equals: 'Aldiss / Brian'
 ]
 
 { #category : 'tests - problems' }
@@ -578,7 +580,7 @@ DLDomainGeneratorTest >> testValuesAreConverted [
 	"read is an alias: no stands for false."
 
 	| book |
-	book := (self import: self libraryDocumentSource withSchema: self librarySchemaSource) books titles first.
+	book := (self import: self libraryDocumentSource withSchema: self librarySchemaSource) authors first books titles first.
 	self assert: book price equals: 1.
 	self deny: book read
 ]

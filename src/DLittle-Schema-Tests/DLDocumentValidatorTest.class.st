@@ -9,7 +9,7 @@ Class {
 DLDocumentValidatorTest >> bookWith: aString [
 	"Answer a document holding one book whose children are aString."
 
-	^ '(author: Aldiss (serie: helliconia (title: Le printemps ' , aString , ')))'
+	^ '(library: mine (author: Aldiss (serie: helliconia (title: Le printemps ' , aString , '))))'
 ]
 
 { #category : 'helpers' }
@@ -66,13 +66,16 @@ DLDocumentValidatorTest >> testBookWithoutStyleIsValid [
 
 	| schema |
 	schema := DLSchema fromString: self librarySchemaSource.
-	self assertEmpty: (schema validateString: '(author : King, Stephen
-	(serie : The Dark Tower
-		(title : The Gunslinger (format : large) (number : 1) (price : 23) (read : true))
-		(title : The Drawing of the Three (comments : next to read) (number : 2) (price : 23) (read : false)))
-	(books : individual
-		(title : The Shining (number : 1) (price : 8) (style : horror) (read : false)))
-)')
+	self assertEmpty: (schema validateString: '(library : mine
+	(author : King, Stephen
+		(serie : The Dark Tower
+			(title : The Gunslinger (format : large) (number : 1) (price : 23) (read : true))
+			(title : The Drawing of the Three (comments : next to read) (number : 2) (price : 23) (read : false)))
+		(books : individual
+			(title : The Shining (number : 1) (price : 8) (style : horror) (read : false))))
+	(author : Straub, Peter
+		(serie : Blue Rose
+			(title : Koko (number : 1) (price : 8) (read : false)))))')
 ]
 
 { #category : 'tests' }
@@ -89,29 +92,29 @@ DLDocumentValidatorTest >> testChildOrderIsFree [
 
 { #category : 'tests' }
 DLDocumentValidatorTest >> testDocumentsOfTheClassCommentsAreValid [
-	"The documents shown in the class comments of DLContainment, DLEntityDeclaration and DLTypeDeclaration. The last two are wrapped in an author."
+	"The documents shown in the class comments of DLContainment, DLEntityDeclaration and DLTypeDeclaration, wrapped in a library."
 
-	self assertEmpty: (self schema validateString: '(author: Aldiss / Brian
+	self assertEmpty: (self schema validateString: '(library: mine (author: Aldiss / Brian
 	(serie: helliconia
 		(title: Le printemps d''helliconia (read: no) (style: SF) (price: 1)))
 	(books: individual
-		(title: L''instant de l''eclipse (read: no) (style: fantaisie) (price: 1))))').
-	self assertEmpty: (self schema validateString: '(author: Aldiss / Brian (serie: helliconia
+		(title: L''instant de l''eclipse (read: no) (style: fantaisie) (price: 1)))))').
+	self assertEmpty: (self schema validateString: '(library: mine (author: Aldiss / Brian (serie: helliconia
 	(title: Le printemps d''helliconia (read: no) (style: SF) (price: 1))
 	(title: L''hiver d''helliconia (read: yes) (style: SF) (price: 1)
-		(note: signed copy))))').
-	self assertEmpty: (self schema validateString: '(author: Aldiss / Brian (serie: helliconia
+		(note: signed copy)))))').
+	self assertEmpty: (self schema validateString: '(library: mine (author: Aldiss / Brian (serie: helliconia
 	(title: Le printemps d''helliconia (read: no) (style: SF) (price: 1))
-	(title: Helliconia, l''ete (read: true) (style: SF) (price: 1))))')
+	(title: Helliconia, l''ete (read: true) (style: SF) (price: 1)))))')
 ]
 
 { #category : 'tests' }
 DLDocumentValidatorTest >> testErrorsInSeveralBooksAreAllReported [
 
 	| issues |
-	issues := self schema validateString: '(author: Aldiss (serie: h
+	issues := self schema validateString: '(library: mine (author: Aldiss (serie: h
 		(title: A (read: no) (style: western) (price: 1))
-		(title: B (read: no) (style: SF) (price: one))))'.
+		(title: B (read: no) (style: SF) (price: one)))))'.
 	self assert: issues size equals: 2
 ]
 
@@ -177,7 +180,7 @@ DLDocumentValidatorTest >> testIsValid [
 DLDocumentValidatorTest >> testIssueKnowsItsNode [
 
 	| issues |
-	issues := self schema validateString: '(author: Aldiss (sere: helliconia))'.
+	issues := self schema validateString: '(library: mine (author: Aldiss (sere: helliconia)))'.
 	self assert: issues size equals: 1.
 	self assert: issues first node key equals: 'sere'
 ]
@@ -195,6 +198,14 @@ DLDocumentValidatorTest >> testIssuesOfTheBookWithMistakes [
 DLDocumentValidatorTest >> testLibraryDocumentIsValid [
 
 	self assert: (self schema validateString: self libraryDocumentSource) isEmpty
+]
+
+{ #category : 'tests' }
+DLDocumentValidatorTest >> testLibraryHasSeveralAuthors [
+
+	self assertEmpty: (self schema validateString: '(library: mine
+	(author: Aldiss / Brian (books: individual (title: A (read: no) (price: 1))))
+	(author: King, Stephen (books: individual (title: The Shining (read: yes) (price: 8)))))')
 ]
 
 { #category : 'tests - mentions' }
@@ -234,7 +245,7 @@ DLDocumentValidatorTest >> testMissingMandatoryChildIsRejected [
 DLDocumentValidatorTest >> testMissingValueIsRejected [
 
 	self
-		assert: (self rulesOfDocument: '(author: (serie: helliconia (title: A (read: no) (style: SF) (price: 1))))')
+		assert: (self rulesOfDocument: '(library: mine (author: (serie: helliconia (title: A (read: no) (style: SF) (price: 1)))))')
 		equals: #( 4 ) asSet
 ]
 
@@ -247,23 +258,24 @@ DLDocumentValidatorTest >> testNumberIsChecked [
 { #category : 'tests' }
 DLDocumentValidatorTest >> testOneOrMoreRequiresAtLeastOne [
 
-	self assert: (self rulesOfDocument: '(author: Aldiss (serie: helliconia))') equals: #( 2 ) asSet
+	self assert: (self rulesOfDocument: '(library: mine (author: Aldiss (serie: helliconia)))') equals: #( 2 ) asSet
 ]
 
 { #category : 'tests' }
 DLDocumentValidatorTest >> testOptionalAcceptsAtMostOne [
 
 	self
-		assert: (self rulesOfDocument: '(author: Aldiss
+		assert: (self rulesOfDocument: '(library: mine (author: Aldiss
 		(books: individual (title: A (read: no) (style: SF) (price: 1)))
-		(books: other (title: B (read: no) (style: SF) (price: 1))))')
+		(books: other (title: B (read: no) (style: SF) (price: 1)))))')
 		equals: #( 2 ) asSet
 ]
 
 { #category : 'tests' }
 DLDocumentValidatorTest >> testOptionalAndZeroOrMoreMayBeAbsent [
 
-	self assert: (self rulesOfDocument: '(author: Aldiss)') isEmpty
+	self assertEmpty: (self rulesOfDocument: '(library: mine)').
+	self assertEmpty: (self rulesOfDocument: '(library: mine (author: Aldiss))')
 ]
 
 { #category : 'tests - references' }
@@ -344,7 +356,7 @@ DLDocumentValidatorTest >> testTooManyChildrenAreRejected [
 { #category : 'tests' }
 DLDocumentValidatorTest >> testUndeclaredKeyIsRejected [
 
-	self assert: (self rulesOfDocument: '(author: Aldiss (sere: helliconia))') equals: #( 13 ) asSet
+	self assert: (self rulesOfDocument: '(library: mine (author: Aldiss (sere: helliconia)))') equals: #( 13 ) asSet
 ]
 
 { #category : 'tests' }

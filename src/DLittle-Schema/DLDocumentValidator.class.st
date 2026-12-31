@@ -6,9 +6,10 @@ I report a wrong root (rule 5), wrong values (rule 4), undeclared keys (rule 13)
 For example, validating this book against the library schema:
 
 ```
-(author: Aldiss / Brian
-	(serie: helliconia
-		(title: L'hiver d'helliconia (read: non) (style: sf) (prise: 1))))
+(library: mine
+	(author: Aldiss / Brian
+		(serie: helliconia
+			(title: L'hiver d'helliconia (read: non) (style: sf) (prise: 1)))))
 ```
 
 answers three issues. Since a book is open, `prise` is accepted as an extra key, and the mistake shows up as a missing price:

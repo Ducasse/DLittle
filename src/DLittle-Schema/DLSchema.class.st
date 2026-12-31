@@ -2,15 +2,17 @@
 I am a DLittle schema: a root entity name plus entity and type declarations, built from a (schema: ...) node.
 My class side holds the self-description of schemas (metaSource) and the built-in types.
 
-For example, the library schema says that a document starts with an author, who has series and standalone books:
+For example, the library schema says that a document is a library, which has authors, who have series and standalone books:
 
 ```
 (schema: library
-	(root: Author)
-	(entity: Author (key: author) (value: string)
+	(root: Library)
+	(entity: Library (key: library) (value: string) (comment: A list of authors)
+		(contains: Author (occurs: zeroOrMore)))
+	(entity: Author (key: author) (value: string) (comment: An author and their books)
 		(contains: Serie (occurs: zeroOrMore))
 		(contains: Standalone (occurs: optional)))
-	(entity: Serie (key: serie) (value: string)
+	(entity: Serie (key: serie) (value: string) (comment: Books published as a series)
 		(contains: Book (occurs: oneOrMore)))
 	...
 	(type: answer (base: boolean)
@@ -22,13 +24,17 @@ The complete schema is `DLSchema librarySchemaSource`.
 This document follows the library schema:
 
 ```
-(author: Aldiss / Brian
-	(serie: helliconia
-		(title: Le printemps d'helliconia (read: no) (style: SF) (price: 1))
-		(title: Helliconia, l'ete (read: no) (style: SF) (price: 1))
-		(title: L'hiver d'helliconia (read: no) (style: SF) (price: 1)))
-	(books: individual
-		(title: L'instant de l'eclipse (read: no) (style: fantaisie) (price: 1))))
+(library: mine
+	(author: Aldiss / Brian
+		(serie: helliconia
+			(title: Le printemps d'helliconia (read: no) (style: SF) (price: 1))
+			(title: Helliconia, l'ete (read: no) (style: SF) (price: 1))
+			(title: L'hiver d'helliconia (read: no) (style: SF) (price: 1)))
+		(books: individual
+			(title: L'instant de l'eclipse (read: no) (style: fantaisie) (price: 1))))
+	(author: King, Stephen
+		(books: individual
+			(title: The Shining (read: yes) (style: horror) (price: 8)))))
 ```
 
 It is `DLSchema libraryDocumentSource`.
@@ -235,44 +241,51 @@ DLSchema class >> libraryDocument [
 DLSchema class >> libraryDocumentSource [
 	"A document conforming to the librarySchemaSource schema."
 
-	^ '(author : Aldiss / Brian
-		(serie : helliconia
-			(title: Le printemps d''helliconia (read: no) (style: SF) (price: 1))
-			(title: Helliconia, l''ete (read: no) (style: SF) (price: 1))
-			(title: L''hiver d''helliconia (read: no) (style: SF) (price: 1)))
-		(books : individual
-			(title: L''instant de l''eclipse (read: no) (style: fantaisie) (price: 1))))'
+	^ '(library : mine
+		(author : Aldiss / Brian
+			(serie : helliconia
+				(title: Le printemps d''helliconia (read: no) (style: SF) (price: 1))
+				(title: Helliconia, l''ete (read: no) (style: SF) (price: 1))
+				(title: L''hiver d''helliconia (read: no) (style: SF) (price: 1)))
+			(books : individual
+				(title: L''instant de l''eclipse (read: no) (style: fantaisie) (price: 1))))
+		(author : King, Stephen
+			(books : individual
+				(title: The Shining (read: yes) (style: horror) (price: 8)))))'
 ]
 
 { #category : 'private - demo' }
 DLSchema class >> libraryDocumentSourceWithMistakes [
 	"A book of the library example with three mistakes: non, sf and prise."
 
-	^ '(author: Aldiss / Brian
-		(serie: helliconia
-			(title: L''hiver d''helliconia (read: non) (style: sf) (prise: 1))))'
+	^ '(library: mine
+		(author: Aldiss / Brian
+			(serie: helliconia
+				(title: L''hiver d''helliconia (read: non) (style: sf) (prise: 1)))))'
 ]
 
 { #category : 'examples' }
 DLSchema class >> librarySchemaSource [
-	"A schema for an author with series of books and standalone books."
+	"A schema for a library: authors with series of books and standalone books."
 
 	^ '(schema: library
-		(root: Author)
-		(entity: Author     (key: author) (value: string)
+		(root: Library)
+		(entity: Library    (key: library) (value: string) (comment: A list of authors)
+			(contains: Author     (occurs: zeroOrMore)))
+		(entity: Author     (key: author) (value: string) (comment: An author and their books)
 			(contains: Serie      (occurs: zeroOrMore))
 			(contains: Standalone (occurs: optional)))
-		(entity: Serie      (key: serie)  (value: string)
+		(entity: Serie      (key: serie)  (value: string) (comment: Books published as a series)
 			(contains: Book (occurs: oneOrMore)))
-		(entity: Standalone (key: books)  (value: string)
+		(entity: Standalone (key: books)  (value: string) (comment: Books outside any series)
 			(contains: Book (occurs: oneOrMore)))
-		(entity: Book       (key: title)  (value: string)
+		(entity: Book       (key: title)  (value: string) (comment: A book of the library)
 			(open: true)
 			(contains: Read) (contains: Style (occurs: optional))
 			(contains: Price))
-		(entity: Read       (key: read)   (value: answer))
-		(entity: Style      (key: style)  (value: genre))
-		(entity: Price      (key: price)  (value: number))
+		(entity: Read       (key: read)   (value: answer) (comment: Was the book read?))
+		(entity: Style      (key: style)  (value: genre) (comment: The genre of the book))
+		(entity: Price      (key: price)  (value: number) (comment: What the book costs))
 		(type: answer (base: boolean)
 			(alias: yes (for: true)) (alias: no (for: false)))
 		(type: genre (base: string)

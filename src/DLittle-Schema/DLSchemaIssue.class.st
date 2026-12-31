@@ -34,7 +34,7 @@ DLSchemaIssue class >> instanceMissingPrice [
 	<sampleInstance>
 	| document book |
 	document := DLittleLParser parse: DLSchema libraryDocumentSourceWithMistakes.
-	book := (document pairAtKey: 'serie') pairAtKey: 'title'.
+	book := ((document pairAtKey: 'author') pairAtKey: 'serie') pairAtKey: 'title'.
 	^ self rule: 2 message: 'title has 0 price but expects one' node: book
 ]
 

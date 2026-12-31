@@ -398,7 +398,7 @@ DLSchemaTest >> testReferredEntityMustHaveAnIdentity [
 { #category : 'tests' }
 DLSchemaTest >> testRootEntity [
 
-	self assert: (DLSchema fromString: self librarySchemaSource) rootEntity name equals: 'Author'
+	self assert: (DLSchema fromString: self librarySchemaSource) rootEntity name equals: 'Library'
 ]
 
 { #category : 'tests' }
