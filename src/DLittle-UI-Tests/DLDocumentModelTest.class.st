@@ -129,7 +129,7 @@ DLDocumentModelTest >> testDocumentWithAnotherRootRaisesError [
 DLDocumentModelTest >> testEmptyFieldRemovesTheNode [
 
 	(self field: 'price' of: (self nodeLabeled: 'title The Shining')) value: ''.
-	self assert: (document issues collect: [ :each | each printString ]) asArray equals: #( 'Rule 2: title has 0 price but expects one' )
+	self assert: (document issues collect: [ :each | each printString ]) asArray equals: #( 'Rule 10: title has 0 price but expects one' )
 ]
 
 { #category : 'tests - search' }
@@ -170,7 +170,7 @@ DLDocumentModelTest >> testFlag [
 DLDocumentModelTest >> testInvalidValueIsAnIssue [
 
 	(self field: 'price' of: (self nodeLabeled: 'title The Shining')) value: 'cheap'.
-	self assert: (document issues collect: [ :each | each printString ]) asArray equals: #( 'Rule 4: ''cheap'' is not a valid number for price' )
+	self assert: (document issues collect: [ :each | each printString ]) asArray equals: #( 'Rule 3: ''cheap'' is not a valid number for price' )
 ]
 
 { #category : 'tests - contents' }
@@ -220,7 +220,7 @@ DLDocumentModelTest >> testRemovingAMentionedNodeIsAnIssue [
 	document root children first remove.
 	self
 		assert: (document issues collect: [ :each | each printString ]) asArray
-		equals: #( 'Rule 17: author ''King, Stephen'' in collaboration refers to no Author' )
+		equals: #( 'Rule 18: author ''King, Stephen'' in collaboration refers to no Author' )
 ]
 
 { #category : 'tests - identity' }

@@ -60,7 +60,7 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 	Key versus entity:
 		An entity is a named concept (Book). Its (key: title) child says which key introduces it in data,
 		so the data node (title: Helliconia ...) is a Book. Entity names and keys are distinct: several
-		entities may share a key as long as they never have the same parent (rule 11).
+		entities may share a key as long as they never have the same parent (rule 13).
 
 	Value:
 		(value: aType) gives the type of the atom after the colon. The type is one of the built-in types
@@ -69,12 +69,12 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 
 	Identity:
 		(identity) says that the nodes of an entity are objects of their own, designated by their value. The value
-		is therefore unique in the document (rule 19). Without it a value is only a text, which can be repeated:
+		is therefore unique in the document (rule 17). Without it a value is only a text, which can be repeated:
 		an Author has an identity, a Style has none.
 
 	Refers:
 		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
-		document. Entity must have an identity (rule 17).
+		document. Entity must have an identity (rule 18).
 		Root, Contains, SharedBy and Refers itself use it: their value must be the name of a declared entity, and entity
 		names are unique since Entity has an identity. The generic validator checks this, so a typo such as
 		(contains: Bok) is reported without code specific to schemas.
@@ -97,14 +97,14 @@ The schema of DLittle schemas, written in DLittle itself: this description valid
 		An optional flag of contains telling that the children only mention nodes introduced elsewhere. With
 		(contains: Author (occurs: oneOrMore) (reference)) in Collaboration, the node (author: King) in a collaboration
 		is the author King of the library, and has no children there. It is the short form of an entity with the
-		same key and (refers: Author), so Author must have an identity (rule 17). Such an entity is still needed
+		same key and (refers: Author), so Author must have an identity (rule 18). Such an entity is still needed
 		when the reference has another key or children of its own.
 
 	SharedBy:
 		An optional child of contains telling that the contained nodes also belong to the nodes that the references
 		beside them designate. When Collaboration contains Author with (reference), then
 		(contains: Serie (occurs: oneOrMore) (sharedBy: Author)) in Collaboration says that each of its series is also a
-		serie of each of its authors (rule 18). It does not change which documents are valid.
+		serie of each of its authors (rule 19). It does not change which documents are valid.
 
 	Open:
 		(open: true) lets an entity accept undeclared keys; they are not checked and may appear only once.
@@ -324,7 +324,7 @@ DLSchema class >> metaSource [
 	Key versus entity:
 		An entity is a named concept (Book). Its (key: title) child says which key introduces it in data,
 		so the data node (title: Helliconia ...) is a Book. Entity names and keys are distinct: several
-		entities may share a key as long as they never have the same parent (rule 11).
+		entities may share a key as long as they never have the same parent (rule 13).
 
 	Value:
 		(value: aType) gives the type of the atom after the colon. The type is one of the built-in types
@@ -333,12 +333,12 @@ DLSchema class >> metaSource [
 
 	Identity:
 		(identity) says that the nodes of an entity are objects of their own, designated by their value. The value
-		is therefore unique in the document (rule 19). Without it a value is only a text, which can be repeated:
+		is therefore unique in the document (rule 17). Without it a value is only a text, which can be repeated:
 		an Author has an identity, a Style has none.
 
 	Refers:
 		(refers: Entity) is used instead of (value: ...): the value is the one of exactly one node of Entity in the
-		document. Entity must have an identity (rule 17).
+		document. Entity must have an identity (rule 18).
 		Root, Contains, SharedBy and Refers itself use it: their value must be the name of a declared entity, and entity
 		names are unique since Entity has an identity. The generic validator checks this, so a typo such as
 		(contains: Bok) is reported without code specific to schemas.
@@ -361,14 +361,14 @@ DLSchema class >> metaSource [
 		An optional flag of contains telling that the children only mention nodes introduced elsewhere. With
 		(contains: Author (occurs: oneOrMore) (reference)) in Collaboration, the node (author: King) in a collaboration
 		is the author King of the library, and has no children there. It is the short form of an entity with the
-		same key and (refers: Author), so Author must have an identity (rule 17). Such an entity is still needed
+		same key and (refers: Author), so Author must have an identity (rule 18). Such an entity is still needed
 		when the reference has another key or children of its own.
 
 	SharedBy:
 		An optional child of contains telling that the contained nodes also belong to the nodes that the references
 		beside them designate. When Collaboration contains Author with (reference), then
 		(contains: Serie (occurs: oneOrMore) (sharedBy: Author)) in Collaboration says that each of its series is also a
-		serie of each of its authors (rule 18). It does not change which documents are valid.
+		serie of each of its authors (rule 19). It does not change which documents are valid.
 
 	Open:
 		(open: true) lets an entity accept undeclared keys; they are not checked and may appear only once.

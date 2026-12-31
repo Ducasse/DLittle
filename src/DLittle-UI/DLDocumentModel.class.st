@@ -255,11 +255,11 @@ DLDocumentModel >> signalTaken: aString for: aNodeModel [
 
 	DLDocumentError new
 		issues: { (DLSchemaIssue
-				 rule: 19
-				 message: ('{1} {2} exists already but {3} has an identity' format: {
-						  aNodeModel entity key.
-						  aString printString.
-						  aNodeModel entity name })
-				 node: aNodeModel node) };
+	 rule: 17
+	 message: ('{1} {2} exists already but {3} has an identity' format: {
+		  aNodeModel entity key.
+		  aString printString.
+		  aNodeModel entity name })
+	 node: aNodeModel node) };
 		signal
 ]

@@ -4,7 +4,7 @@ I am one problem found while checking a schema or validating a document. rule is
 For example, when the price of a book of the library is missing, I print as:
 
 ```
-Rule 2: title has 0 price but expects one
+Rule 10: title has 0 price but expects one
 ```
 
 and my node is the book, `(title: L'hiver d'helliconia ...)`.
@@ -35,7 +35,7 @@ DLSchemaIssue class >> instanceMissingPrice [
 	| document book |
 	document := DLittleLParser parse: DLSchema libraryDocumentSourceWithMistakes.
 	book := ((document pairAtKey: 'author') pairAtKey: 'serie') pairAtKey: 'title'.
-	^ self rule: 2 message: 'title has 0 price but expects one' node: book
+	^ self rule: 10 message: 'title has 0 price but expects one' node: book
 ]
 
 { #category : 'instance creation' }

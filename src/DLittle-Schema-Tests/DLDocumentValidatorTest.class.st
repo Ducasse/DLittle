@@ -51,7 +51,7 @@ DLDocumentValidatorTest >> schema [
 { #category : 'tests' }
 DLDocumentValidatorTest >> testAliasDoesNotApplyToOtherTypes [
 
-	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: yes) (price: 1)')) equals: #( 4 ) asSet
+	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: yes) (price: 1)')) equals: #( 3 ) asSet
 ]
 
 { #category : 'tests' }
@@ -135,7 +135,7 @@ DLDocumentValidatorTest >> testExtraKeyIsAcceptedInOpenEntity [
 { #category : 'tests - flags' }
 DLDocumentValidatorTest >> testFlagInPlaceOfAValueIsRejected [
 
-	self assert: (self rulesOfFlagDocument: '(title: Dune (price))') equals: #( 4 ) asSet
+	self assert: (self rulesOfFlagDocument: '(title: Dune (price))') equals: #( 3 ) asSet
 ]
 
 { #category : 'tests - flags' }
@@ -147,14 +147,14 @@ DLDocumentValidatorTest >> testFlagIsAccepted [
 { #category : 'tests - flags' }
 DLDocumentValidatorTest >> testFlagWithAValueIsRejected [
 
-	self assert: (self rulesOfFlagDocument: '(title: Dune (signed: by Herbert) (price: 8))') equals: #( 4 ) asSet
+	self assert: (self rulesOfFlagDocument: '(title: Dune (signed: by Herbert) (price: 8))') equals: #( 3 ) asSet
 ]
 
 { #category : 'tests - flags' }
 DLDocumentValidatorTest >> testForgottenColonIsRejectedInClosedEntity [
 	"(price 8) is a flag whose key is price 8."
 
-	self assert: (self rulesOfFlagDocument: '(title: Dune (price: 8) (signed) (price 8))') equals: #( 13 ) asSet
+	self assert: (self rulesOfFlagDocument: '(title: Dune (price: 8) (signed) (price 8))') equals: #( 12 ) asSet
 ]
 
 { #category : 'tests - identity' }
@@ -167,7 +167,7 @@ DLDocumentValidatorTest >> testIdentityIsUniqueWithoutReferences [
 		(entity: Author (key: author) (value: string) (identity)))') validateString: '(library: mine (author: King) (author: King))'.
 	self
 		assert: (issues collect: [ :each | each printString ] as: Array)
-		equals: #( 'Rule 19: author ''King'' in library ''mine'' is defined more than once but Author has an identity' )
+		equals: #( 'Rule 17: author ''King'' in library ''mine'' is defined more than once but Author has an identity' )
 ]
 
 { #category : 'tests' }
@@ -191,7 +191,7 @@ DLDocumentValidatorTest >> testIssuesOfTheBookWithMistakes [
 
 	| issues |
 	issues := self schema validateString: DLSchema libraryDocumentSourceWithMistakes.
-	self assert: (issues collect: [ :each | each printString ] as: Array) equals: #( 'Rule 4: ''non'' is not a valid answer for read' 'Rule 4: ''sf'' is not a valid genre for style' 'Rule 2: title has 0 price but expects one' )
+	self assert: (issues collect: [ :each | each printString ] as: Array) equals: #( 'Rule 3: ''non'' is not a valid answer for read' 'Rule 3: ''sf'' is not a valid genre for style' 'Rule 10: title has 0 price but expects one' )
 ]
 
 { #category : 'tests' }
@@ -216,7 +216,7 @@ DLDocumentValidatorTest >> testMentionCannotHaveChildren [
 		assert: (self messagesOfMentionedAuthorsIn: (self collaborationDocumentSource
 				  copyReplaceAll: '(author: King, Stephen)'
 				  with: '(author: King, Stephen (serie: Mr Mercedes))'))
-		equals: #( 'Rule 13: ''serie'' is not declared in a reference to Author' )
+		equals: #( 'Rule 12: ''serie'' is not declared in a reference to Author' )
 ]
 
 { #category : 'tests - mentions' }
@@ -226,7 +226,7 @@ DLDocumentValidatorTest >> testMentionOfAnUnknownAuthorIsRejected [
 		assert: (self messagesOfMentionedAuthorsIn: (self collaborationDocumentSource
 				  copyReplaceAll: '(author: King, Stephen)'
 				  with: '(author: King, Stefen)'))
-		equals: #( 'Rule 17: author ''King, Stefen'' in collaboration refers to no Author' )
+		equals: #( 'Rule 18: author ''King, Stefen'' in collaboration refers to no Author' )
 ]
 
 { #category : 'tests - mentions' }
@@ -238,7 +238,7 @@ DLDocumentValidatorTest >> testMentionedAuthorsAreValid [
 { #category : 'tests' }
 DLDocumentValidatorTest >> testMissingMandatoryChildIsRejected [
 
-	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: SF)')) equals: #( 2 ) asSet
+	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: SF)')) equals: #( 10 ) asSet
 ]
 
 { #category : 'tests' }
@@ -246,19 +246,19 @@ DLDocumentValidatorTest >> testMissingValueIsRejected [
 
 	self
 		assert: (self rulesOfDocument: '(library: mine (author: (serie: helliconia (title: A (read: no) (style: SF) (price: 1)))))')
-		equals: #( 4 ) asSet
+		equals: #( 3 ) asSet
 ]
 
 { #category : 'tests' }
 DLDocumentValidatorTest >> testNumberIsChecked [
 
-	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: SF) (price: one)')) equals: #( 4 ) asSet
+	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: SF) (price: one)')) equals: #( 3 ) asSet
 ]
 
 { #category : 'tests' }
 DLDocumentValidatorTest >> testOneOrMoreRequiresAtLeastOne [
 
-	self assert: (self rulesOfDocument: '(library: mine (author: Aldiss (serie: helliconia)))') equals: #( 2 ) asSet
+	self assert: (self rulesOfDocument: '(library: mine (author: Aldiss (serie: helliconia)))') equals: #( 10 ) asSet
 ]
 
 { #category : 'tests' }
@@ -268,7 +268,7 @@ DLDocumentValidatorTest >> testOptionalAcceptsAtMostOne [
 		assert: (self rulesOfDocument: '(library: mine (author: Aldiss
 		(books: individual (title: A (read: no) (style: SF) (price: 1)))
 		(books: other (title: B (read: no) (style: SF) (price: 1)))))')
-		equals: #( 2 ) asSet
+		equals: #( 10 ) asSet
 ]
 
 { #category : 'tests' }
@@ -291,7 +291,7 @@ DLDocumentValidatorTest >> testReferenceWithoutValueIsRejected [
 	issues := self issuesOfSharedAuthorsIn: '(library: mine
 		(authors: (author)
 			(serie: s (title: The Talisman (number: 1) (price: 10) (read: true)))))'.
-	self assert: (self rulesOf: issues) equals: #( 4 ) asSet.
+	self assert: (self rulesOf: issues) equals: #( 3 ) asSet.
 	self assert: issues size equals: 1
 ]
 
@@ -304,7 +304,7 @@ DLDocumentValidatorTest >> testReferenceWithoutValueNamesItsParent [
 			(serie: s (title: The Talisman (with) (number: 1) (price: 10) (read: true)))))'.
 	self
 		assert: (issues collect: [ :each | each printString ] as: Array)
-		equals: #( 'Rule 4: with in title ''The Talisman'' has no value but refers to Author' )
+		equals: #( 'Rule 3: with in title ''The Talisman'' has no value but refers to Author' )
 ]
 
 { #category : 'tests - references' }
@@ -319,7 +319,7 @@ DLDocumentValidatorTest >> testRepeatedDefinitionIsRejected [
 
 	| issues |
 	issues := self issuesOfSharedAuthorsIn: '(library: mine (author: Straub, Peter) (author: Straub, Peter))'.
-	self assert: (self rulesOf: issues) equals: #( 19 ) asSet.
+	self assert: (self rulesOf: issues) equals: #( 17 ) asSet.
 	self assert: issues size equals: 1
 ]
 
@@ -330,7 +330,7 @@ DLDocumentValidatorTest >> testRepeatedDefinitionNamesItsParent [
 	issues := (DLSchema fromString: self coAuthorSchemaSource) validateString: '(library: mine (author: King, Stephen) (author: King, Stephen))'.
 	self
 		assert: (issues collect: [ :each | each printString ] as: Array)
-		equals: #( 'Rule 19: author ''King, Stephen'' in library ''mine'' is defined more than once but Author has an identity' )
+		equals: #( 'Rule 17: author ''King, Stephen'' in library ''mine'' is defined more than once but Author has an identity' )
 ]
 
 { #category : 'tests' }
@@ -350,13 +350,13 @@ DLDocumentValidatorTest >> testSchemaValidatesItsOwnDocuments [
 { #category : 'tests' }
 DLDocumentValidatorTest >> testTooManyChildrenAreRejected [
 
-	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: SF) (price: 1) (price: 2)')) equals: #( 2 ) asSet
+	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: SF) (price: 1) (price: 2)')) equals: #( 10 ) asSet
 ]
 
 { #category : 'tests' }
 DLDocumentValidatorTest >> testUndeclaredKeyIsRejected [
 
-	self assert: (self rulesOfDocument: '(library: mine (author: Aldiss (sere: helliconia)))') equals: #( 13 ) asSet
+	self assert: (self rulesOfDocument: '(library: mine (author: Aldiss (sere: helliconia)))') equals: #( 12 ) asSet
 ]
 
 { #category : 'tests' }
@@ -364,14 +364,14 @@ DLDocumentValidatorTest >> testUnexpectedValueIsRejected [
 
 	| schema |
 	schema := DLSchema fromString: '(schema: s (root: A) (entity: A (key: a)))'.
-	self assert: (self rulesOf: (schema validateString: '(a: x)')) equals: #( 4 ) asSet.
+	self assert: (self rulesOf: (schema validateString: '(a: x)')) equals: #( 3 ) asSet.
 	self assert: (schema validateString: '(a: (b: c))') size equals: 1
 ]
 
 { #category : 'tests' }
 DLDocumentValidatorTest >> testUnknownChoiceIsRejected [
 
-	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: western) (price: 1)')) equals: #( 4 ) asSet
+	self assert: (self rulesOfDocument: (self bookWith: '(read: no) (style: western) (price: 1)')) equals: #( 3 ) asSet
 ]
 
 { #category : 'tests - references' }
@@ -382,7 +382,7 @@ DLDocumentValidatorTest >> testUnknownReferenceIsRejected [
 		(author: King, Stephen)
 		(authors: (author: King, Stephen) (author: Straub, Petre)
 			(serie: s (title: The Talisman (number: 1) (price: 10) (read: true)))))'.
-	self assert: (self rulesOf: issues) equals: #( 17 ) asSet.
+	self assert: (self rulesOf: issues) equals: #( 18 ) asSet.
 	self assert: issues size equals: 1.
 	self assert: issues first node value equals: 'Straub, Petre'
 ]
@@ -396,7 +396,7 @@ DLDocumentValidatorTest >> testUnknownReferenceNamesItsParent [
 			(serie: s (title: The Talisman (with: Straub, Petre) (number: 1) (price: 10) (read: true)))))'.
 	self
 		assert: (issues collect: [ :each | each printString ] as: Array)
-		equals: #( 'Rule 17: with ''Straub, Petre'' in title ''The Talisman'' refers to no Author' )
+		equals: #( 'Rule 18: with ''Straub, Petre'' in title ''The Talisman'' refers to no Author' )
 ]
 
 { #category : 'tests - references' }
@@ -408,7 +408,7 @@ DLDocumentValidatorTest >> testUnknownReferenceNamesItsParentWithoutValue [
 			(serie: s (title: The Talisman (number: 1) (price: 10) (read: true)))))'.
 	self
 		assert: (issues collect: [ :each | each printString ] as: Array)
-		equals: #( 'Rule 17: author ''Straub, Petre'' in authors refers to no Author' )
+		equals: #( 'Rule 18: author ''Straub, Petre'' in authors refers to no Author' )
 ]
 
 { #category : 'tests - references' }
@@ -418,11 +418,11 @@ DLDocumentValidatorTest >> testUnknownReferenceOfTheRootHasNoParent [
 	issues := (DLSchema fromString: '(schema: s (root: Favorite)
 		(entity: Favorite (key: favorite) (refers: Book) (contains: Book (occurs: zeroOrMore)))
 		(entity: Book (key: title) (value: string) (identity)))') validateString: '(favorite: Dune (title: Emma))'.
-	self assert: (issues collect: [ :each | each printString ] as: Array) equals: #( 'Rule 17: favorite ''Dune'' refers to no Book' )
+	self assert: (issues collect: [ :each | each printString ] as: Array) equals: #( 'Rule 18: favorite ''Dune'' refers to no Book' )
 ]
 
 { #category : 'tests' }
 DLDocumentValidatorTest >> testWrongRootIsRejected [
 
-	self assert: (self rulesOfDocument: '(serie: helliconia (title: A (read: no) (style: SF) (price: 1)))') equals: #( 5 ) asSet
+	self assert: (self rulesOfDocument: '(serie: helliconia (title: A (read: no) (style: SF) (price: 1)))') equals: #( 1 ) asSet
 ]

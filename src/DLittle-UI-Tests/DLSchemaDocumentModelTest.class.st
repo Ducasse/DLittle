@@ -28,7 +28,7 @@ DLSchemaDocumentModelTest >> testCheckerIssuesAreReported [
 	((self entityNamed: 'Author') fieldLabeled: 'identity') isOn: false.
 	self
 		assert: (document issues collect: [ :each | each printString ] as: Array)
-		equals: #( 'Rule 17: entity Collaboration refers to Author which has no identity' )
+		equals: #( 'Rule 18: entity Collaboration refers to Author which has no identity' )
 ]
 
 { #category : 'tests' }

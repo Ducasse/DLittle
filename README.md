@@ -125,9 +125,9 @@ schema validateString: '(serie: Broken Earth
 answers all the issues, not only the first one:
 
 ```
-Rule 4: 'sf' is not a valid genre for style
-Rule 13: 'prise' is not declared in Book
-Rule 2: title has 0 price but expects one
+Rule 3: 'sf' is not a valid genre for style
+Rule 12: 'prise' is not declared in Book
+Rule 10: title has 0 price but expects one
 ```
 
 The result is empty when the document is valid. `DLSchema fromString:` signals a `DLSchemaError` when the schema itself has problems; `DLSchema problemsIn:` answers them instead.

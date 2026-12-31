@@ -1,7 +1,7 @@
 "
 I check that a parsed DLittle document follows a `DLSchema`. My key message is `validate:`, which answers all the problems as `DLSchemaIssue` instances, and an empty collection when the document is valid.
 
-I report a wrong root (rule 5), wrong values (rule 4), undeclared keys (rule 13), extra keys that are repeated in an open entity (rule 16), wrong numbers of occurrences (rule 2), wrong references (rule 17) and repeated identities (rule 19).
+I report a wrong root (rule 1), wrong values (rule 3), undeclared keys (rule 12), extra keys that are repeated in an open entity (rule 16), wrong numbers of occurrences (rule 10), wrong references (rule 18) and repeated identities (rule 17).
 
 For example, validating this book against the library schema:
 
@@ -15,9 +15,9 @@ For example, validating this book against the library schema:
 answers three issues. Since a book is open, `prise` is accepted as an extra key, and the mistake shows up as a missing price:
 
 ```
-Rule 4: 'non' is not a valid answer for read
-Rule 4: 'sf' is not a valid genre for style
-Rule 2: title has 0 price but expects one
+Rule 3: 'non' is not a valid answer for read
+Rule 3: 'sf' is not a valid genre for style
+Rule 10: title has 0 price but expects one
 ```
 
 ## Examples
@@ -29,7 +29,7 @@ DLDocumentValidator exampleMistakes
 ## Design Rationale
 
 - I do not stop at the first problem, so that the author of a document can fix them all at once. Only a wrong root stops me, because nothing below it can be interpreted.
-- Children may come in any order (rule 12): I only count them.
+- Children may come in any order (rule 11): I only count them.
 - An entity declared without `value:` and `refers:` has no value, so I reject a node that gives it one.
 - I accept the undeclared keys of an open entity without checking what they contain (rule 14). `DLImporter` subclasses keep them in the `properties` of the domain object (rule 15).
 - A schema is a DLittle document too, so I also validate schemas, against their self-description (`DLSchema class>>metaSource`). `DLSchemaChecker` checks only what the self-description cannot express, and its issues are added to mine.
@@ -114,9 +114,9 @@ DLDocumentValidator >> recordValueOf: aNode as: anEntity [
 	(values includes: aNode value)
 		ifTrue: [
 			self
-				addIssue: (self describeWithParent: aNode) , ' is defined more than once but ' , anEntity name , ' has an identity'
-				rule: 19
-				node: aNode ]
+	addIssue: (self describeWithParent: aNode) , ' is defined more than once but ' , anEntity name , ' has an identity'
+	rule: 17
+	node: aNode ]
 		ifFalse: [ values add: aNode value ]
 ]
 
@@ -142,10 +142,10 @@ DLDocumentValidator >> validate: aNode [
 				self validateReferences ]
 		ifFalse: [
 				self
-					addIssue:
-					'document starts with ' , aNode key printString , ' but the root entity ' , root name , ' expects ' , root key printString
-					rule: 5
-					node: aNode ].
+	addIssue:
+	'document starts with ' , aNode key printString , ' but the root entity ' , root name , ' expects ' , root key printString
+	rule: 1
+	node: aNode ].
 	^ issues
 ]
 
@@ -180,11 +180,10 @@ DLDocumentValidator >> validateChildrenOf: aNode as: anEntity [
 			count := counts at: containment ifAbsent: [ 0 ].
 			(containment acceptsCount: count) ifFalse: [
 					self
-						addIssue:
-							aNode key , ' has ' , count printString , ' ' , (schema entityOf: containment) key , ' but expects '
-							, containment occurs
-						rule: 2
-						node: aNode ] ]
+	addIssue:
+	aNode key , ' has ' , count printString , ' ' , (schema entityOf: containment) key , ' but expects ' , containment occurs
+	rule: 10
+	node: aNode ] ]
 ]
 
 { #category : 'validating' }
@@ -192,7 +191,7 @@ DLDocumentValidator >> validateExtra: aChild in: aNode as: anEntity seen: aSet [
 	"aChild has a key anEntity does not declare: it is only accepted, unchecked, in an open entity, once."
 
 	anEntity isOpen ifFalse: [
-		^ self addIssue: aChild key printString , ' is not declared in ' , anEntity designation rule: 13 node: aChild ].
+		^ self addIssue: aChild key printString , ' is not declared in ' , anEntity designation rule: 12 node: aChild ].
 	(aSet includes: aChild key) ifTrue: [
 		^ self addIssue: 'extra key ' , aChild key printString , ' appears more than once in ' , aNode key rule: 16 node: aChild ].
 	aSet add: aChild key
@@ -202,7 +201,7 @@ DLDocumentValidator >> validateExtra: aChild in: aNode as: anEntity seen: aSet [
 DLDocumentValidator >> validateReference: aNode to: anEntityName [
 
 	((definitions at: anEntityName ifAbsent: [ #( ) ]) includes: aNode value) ifFalse: [
-		self addIssue: (self describeWithParent: aNode) , ' refers to no ' , anEntityName rule: 17 node: aNode ]
+		self addIssue: (self describeWithParent: aNode) , ' refers to no ' , anEntityName rule: 18 node: aNode ]
 ]
 
 { #category : 'validating' }
@@ -217,13 +216,13 @@ DLDocumentValidator >> validateValueOf: aNode as: anEntity [
 
 	anEntity hasValue ifFalse: [
 			aNode value ifNotNil: [
-				self addIssue: anEntity name , ' declares no value but ' , aNode key , ' has ' , aNode value printString rule: 4 node: aNode ].
+				self addIssue: anEntity name , ' declares no value but ' , aNode key , ' has ' , aNode value printString rule: 3 node: aNode ].
 			^ self ].
 	aNode value ifNotNil: [ self recordValueOf: aNode as: anEntity ].
 	anEntity isReference ifTrue: [
 			aNode value ifNil: [
-				self addIssue: (self describeWithParent: aNode) , ' has no value but refers to ' , anEntity referredEntityName rule: 4 node: aNode ].
+				self addIssue: (self describeWithParent: aNode) , ' has no value but refers to ' , anEntity referredEntityName rule: 3 node: aNode ].
 			^ self ].
 	(schema isValue: aNode value validForType: anEntity valueType) ifFalse: [
-		self addIssue: aNode value printString , ' is not a valid ' , anEntity valueType , ' for ' , aNode key rule: 4 node: aNode ]
+		self addIssue: aNode value printString , ' is not a valid ' , anEntity valueType , ' for ' , aNode key rule: 3 node: aNode ]
 ]
